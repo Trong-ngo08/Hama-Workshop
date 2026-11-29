@@ -86,7 +86,7 @@ export const VOLUME_DISCOUNTS = [
 ] as const
 
 /** Orders from this weight pay a deposit instead of the full price up front. */
-export const DEPOSIT = { fromGrams: 1000, percent: 20 } as const
+export const DEPOSIT = { fromGrams: 1000, percent: 30 } as const
 
 /** Volume discount tier for an order using this many grams of PETG, if any. */
 export function volumeDiscount(grams: number) {

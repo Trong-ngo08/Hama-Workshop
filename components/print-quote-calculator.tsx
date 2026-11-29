@@ -58,7 +58,7 @@ function quoteInstance(inst: MakerWorldInstance) {
   }
 }
 
-/** "Giảm 15% cho đơn từ 1 kg nhựa, 20% từ 3 kg, 25% từ 5 kg. Đơn từ 1 kg chỉ cần cọc 20%." */
+/** "Giảm 15% cho đơn từ 1 kg nhựa, 20% từ 3 kg, 25% từ 5 kg. Đơn từ 1 kg chỉ cần cọc 30%." */
 const VOLUME_DISCOUNT_TEXT = `Giảm ${[...VOLUME_DISCOUNTS]
   .reverse()
   .map(
