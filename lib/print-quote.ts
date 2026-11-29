@@ -3,8 +3,8 @@
  * slicer data for other filaments is converted to PETG before pricing.
  */
 
-export const PRICE_PER_GRAM = 800
-export const PRICE_PER_HOUR = 8000
+export const PRICE_PER_GRAM = 700
+export const PRICE_PER_HOUR = 7000
 /** Smallest custom print order the shop accepts. */
 export const MIN_ORDER = 100000
 
@@ -78,18 +78,24 @@ export function petgTimeFactor(filaments: FilamentUsage[]): number {
   )
 }
 
-/**
- * Volume discounts on large orders, by PETG weight. Highest tier first.
- * "Trên 1 kg" means strictly more than 1.000 g.
- */
+/** Volume discounts on large orders, by PETG weight. Highest tier first. */
 export const VOLUME_DISCOUNTS = [
-  { overGrams: 5000, percent: 20 },
-  { overGrams: 1000, percent: 10 }
+  { fromGrams: 5000, percent: 25 },
+  { fromGrams: 3000, percent: 20 },
+  { fromGrams: 1000, percent: 15 }
 ] as const
+
+/** Orders from this weight pay a deposit instead of the full price up front. */
+export const DEPOSIT = { fromGrams: 1000, percent: 50 } as const
+
+/** Volume discount tier for an order using this many grams of PETG, if any. */
+export function volumeDiscount(grams: number) {
+  return VOLUME_DISCOUNTS.find((t) => grams >= t.fromGrams)
+}
 
 /** Discount percent for an order using this many grams of PETG (0 if none). */
 export function volumeDiscountPercent(grams: number): number {
-  return VOLUME_DISCOUNTS.find((t) => grams > t.overGrams)?.percent ?? 0
+  return volumeDiscount(grams)?.percent ?? 0
 }
 
 /** "1 kg", "5 kg" — tier thresholds as customers read them. */

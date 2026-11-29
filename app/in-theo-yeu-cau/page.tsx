@@ -10,7 +10,8 @@ import {
   MIN_ORDER,
   PRICE_PER_GRAM,
   PRICE_PER_HOUR,
-  VOLUME_DISCOUNTS
+  VOLUME_DISCOUNTS,
+  DEPOSIT
 } from '@/lib/print-quote'
 import { BUSINESS } from '@/lib/site'
 import { ExternalLink, Printer, Star } from 'lucide-react'
@@ -40,7 +41,7 @@ const FAQS = [
   },
   {
     q: 'Giá in 3D theo yêu cầu được tính thế nào?',
-    a: `Giá = số gam nhựa × ${formatVnd(PRICE_PER_GRAM)} + số giờ in × ${formatVnd(PRICE_PER_HOUR)}. Dán link mẫu MakerWorld vào bảng tính giá ở trên là thấy giá ngay. Shop nhận đơn in theo yêu cầu từ ${formatVnd(MIN_ORDER)}. Đơn lớn được giảm giá: ${[...VOLUME_DISCOUNTS].reverse().map((t) => `giảm ${t.percent}% cho đơn trên ${formatKg(t.overGrams)} nhựa`).join(', ')}.`
+    a: `Giá = số gam nhựa × ${formatVnd(PRICE_PER_GRAM)} + số giờ in × ${formatVnd(PRICE_PER_HOUR)}. Dán link mẫu MakerWorld vào bảng tính giá ở trên là thấy giá ngay. Shop nhận đơn in theo yêu cầu từ ${formatVnd(MIN_ORDER)}. Đơn lớn được giảm giá: ${[...VOLUME_DISCOUNTS].reverse().map((t) => `giảm ${t.percent}% cho đơn từ ${formatKg(t.fromGrams)} nhựa`).join(', ')}. Đơn từ ${formatKg(DEPOSIT.fromGrams)} nhựa chỉ cần cọc ${DEPOSIT.percent}%.`
   },
   {
     q: 'Shop in bằng nhựa gì?',
@@ -60,7 +61,7 @@ const FAQS = [
   },
   {
     q: 'Thanh toán như thế nào?',
-    a: 'Với đơn in theo yêu cầu, bạn thanh toán trước toàn bộ chi phí, shop bắt đầu in ngay sau khi xác nhận.'
+    a: `Với đơn in theo yêu cầu, bạn thanh toán trước toàn bộ chi phí, shop bắt đầu in ngay sau khi xác nhận. Đơn từ ${formatKg(DEPOSIT.fromGrams)} nhựa chỉ cần cọc trước ${DEPOSIT.percent}%.`
   }
 ]
 
@@ -157,8 +158,8 @@ export default function CustomPrintGuidePage() {
                   </p>
                   <ul className='list-disc pl-5 text-muted-foreground space-y-1'>
                     {[...VOLUME_DISCOUNTS].reverse().map((t) => (
-                      <li key={t.overGrams}>
-                        Đơn trên {formatKg(t.overGrams)} nhựa:{' '}
+                      <li key={t.fromGrams}>
+                        Đơn từ {formatKg(t.fromGrams)} nhựa:{' '}
                         <b className='text-primary'>giảm {t.percent}%</b>
                       </li>
                     ))}
@@ -227,6 +228,8 @@ export default function CustomPrintGuidePage() {
               <li>Chưa bao gồm phí ship.</li>
               <li className='font-semibold text-foreground'>
                 Khách hàng in theo yêu cầu cần thanh toán trước toàn bộ chi phí.
+                Đơn từ {formatKg(DEPOSIT.fromGrams)} nhựa chỉ cần cọc trước{' '}
+                {DEPOSIT.percent}%.
               </li>
             </ul>
             <FacebookOrderButton />

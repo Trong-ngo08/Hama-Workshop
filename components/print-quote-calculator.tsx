@@ -7,9 +7,11 @@ import {
   PRICE_PER_GRAM,
   PRICE_PER_HOUR,
   VOLUME_DISCOUNTS,
+  DEPOSIT,
   convertToPetg,
   formatDuration,
   formatKg,
+  volumeDiscount,
   formatNumber,
   formatVnd,
   petgTimeFactor,
@@ -56,11 +58,14 @@ function quoteInstance(inst: MakerWorldInstance) {
   }
 }
 
-/** "Giảm 10% cho đơn trên 1 kg nhựa, 20% cho đơn trên 5 kg nhựa." */
+/** "Giảm 15% cho đơn từ 1 kg nhựa, 20% từ 3 kg, 25% từ 5 kg. Đơn từ 1 kg chỉ cần cọc 50%." */
 const VOLUME_DISCOUNT_TEXT = `Giảm ${[...VOLUME_DISCOUNTS]
   .reverse()
-  .map((t) => `${t.percent}% cho đơn trên ${formatKg(t.overGrams)} nhựa`)
-  .join(', ')}.`
+  .map(
+    (t, i) =>
+      `${t.percent}% ${i === 0 ? 'cho đơn từ' : 'từ'} ${formatKg(t.fromGrams)}${i === 0 ? ' nhựa' : ''}`
+  )
+  .join(', ')}. Đơn từ ${formatKg(DEPOSIT.fromGrams)} chỉ cần cọc ${DEPOSIT.percent}%.`
 
 /** Material, machine time, discount and total for one print. */
 function QuoteBreakdown({
@@ -94,13 +99,8 @@ function QuoteBreakdown({
         {q.price.discountPercent > 0 && (
           <div className='flex justify-between gap-3 text-primary'>
             <dt>
-              Giảm {q.price.discountPercent}% (đơn trên{' '}
-              {formatKg(
-                VOLUME_DISCOUNTS.find(
-                  (t) => t.percent === q.price.discountPercent
-                )!.overGrams
-              )}{' '}
-              nhựa)
+              Giảm {q.price.discountPercent}% (đơn từ{' '}
+              {formatKg(volumeDiscount(q.grams)!.fromGrams)} nhựa)
             </dt>
             <dd className='whitespace-nowrap'>
               −{formatVnd(q.price.discount)}
@@ -112,6 +112,15 @@ function QuoteBreakdown({
           <dd className='whitespace-nowrap'>{formatVnd(q.price.final)}</dd>
         </div>
       </dl>
+      {q.grams >= DEPOSIT.fromGrams && (
+        <p className='rounded-lg bg-primary/10 px-2 py-1.5 text-xs text-foreground'>
+          Đơn từ {formatKg(DEPOSIT.fromGrams)} nhựa chỉ cần cọc trước{' '}
+          <b>
+            {DEPOSIT.percent}% ({formatVnd((q.price.final * DEPOSIT.percent) / 100)})
+          </b>
+          , phần còn lại thanh toán khi nhận hàng.
+        </p>
+      )}
       {q.price.belowMinimum && (
         <p className='rounded-lg bg-amber-500/10 px-2 py-1.5 text-xs text-amber-800 dark:text-amber-300'>
           Shop nhận in theo yêu cầu từ {formatVnd(MIN_ORDER)}, nên bạn cần đặt
