@@ -3,8 +3,8 @@
  * slicer data for other filaments is converted to PETG before pricing.
  */
 
-export const PRICE_PER_GRAM = 700
-export const PRICE_PER_HOUR = 7000
+export const PRICE_PER_GRAM = 800
+export const PRICE_PER_HOUR = 8000
 /** Smallest custom print order the shop accepts. */
 export const MIN_ORDER = 100000
 
@@ -80,6 +80,7 @@ export function petgTimeFactor(filaments: FilamentUsage[]): number {
 
 /** Volume discounts on large orders, by PETG weight. Highest tier first. */
 export const VOLUME_DISCOUNTS = [
+  { fromGrams: 10000, percent: 30 },
   { fromGrams: 5000, percent: 25 },
   { fromGrams: 3000, percent: 20 },
   { fromGrams: 1000, percent: 15 }
