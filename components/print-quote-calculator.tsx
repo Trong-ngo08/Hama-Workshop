@@ -18,7 +18,7 @@ import {
   quote,
   type FilamentUsage
 } from '@/lib/print-quote'
-import { Calculator, Loader2, RotateCcw, Star } from 'lucide-react'
+import { Calculator, Loader2, Minus, Plus, RotateCcw, Star } from 'lucide-react'
 import { useState } from 'react'
 
 interface MakerWorldInstance {
@@ -53,7 +53,6 @@ function quoteInstance(inst: MakerWorldInstance) {
     rating: inst.rating,
     grams,
     hours,
-    price: quote(grams, hours),
     converted: filaments.filter((f) => f.base !== 'PETG').map((f) => f.base)
   }
 }
@@ -65,68 +64,87 @@ const VOLUME_DISCOUNT_TEXT = `Giảm ${[...VOLUME_DISCOUNTS]
     (t, i) =>
       `${t.percent}% ${i === 0 ? 'cho đơn từ' : 'từ'} ${formatKg(t.fromGrams)}${i === 0 ? ' nhựa' : ''}`
   )
-  .join(', ')}. Đơn từ ${formatKg(DEPOSIT.fromGrams)} chỉ cần cọc ${DEPOSIT.percent}%.`
+  .join(
+    ', '
+  )}. Đơn từ ${formatKg(DEPOSIT.fromGrams)} chỉ cần cọc ${DEPOSIT.percent}%.`
 
-/** Material, machine time, discount and total for one print. */
+/**
+ * Price of an order of `quantity` copies of one print. The volume discount
+ * and deposit follow the plastic of the whole order, not of one copy.
+ */
+function orderQuote(grams: number, hours: number, quantity: number) {
+  return quote(grams * quantity, hours * quantity)
+}
+
+/** Material, machine time, discount and total for `quantity` copies of one print. */
 function QuoteBreakdown({
   grams,
   hours,
-  price
+  quantity
 }: {
   grams: number
   hours: number
-  price: ReturnType<typeof quote>
+  quantity: number
 }) {
-  const q = { grams, hours, price }
+  const totalGrams = grams * quantity
+  const price = orderQuote(grams, hours, quantity)
+  const unit = quote(grams, hours)
+  const times = quantity > 1 ? `${quantity} × ` : ''
   return (
     <>
       <dl className='font-mono text-xs text-muted-foreground space-y-0.5'>
         <div className='flex justify-between gap-3'>
           <dt>
-            Nhựa: {formatNumber(q.grams)} g × {formatVnd(PRICE_PER_GRAM)}
+            Nhựa: {times}
+            {formatNumber(grams)} g × {formatVnd(PRICE_PER_GRAM)}
           </dt>
-          <dd className='whitespace-nowrap'>
-            {formatVnd(q.price.materialCost)}
-          </dd>
+          <dd className='whitespace-nowrap'>{formatVnd(price.materialCost)}</dd>
         </div>
         <div className='flex justify-between gap-3'>
           <dt>
-            In: {formatDuration(q.hours)} ({formatNumber(q.hours, 2)} giờ ×{' '}
+            In: {times}
+            {formatDuration(hours)} ({formatNumber(hours, 2)} giờ ×{' '}
             {formatVnd(PRICE_PER_HOUR)})
           </dt>
-          <dd className='whitespace-nowrap'>{formatVnd(q.price.timeCost)}</dd>
+          <dd className='whitespace-nowrap'>{formatVnd(price.timeCost)}</dd>
         </div>
-        {q.price.discountPercent > 0 && (
+        {price.discountPercent > 0 && (
           <div className='flex justify-between gap-3 text-primary'>
             <dt>
-              Giảm {q.price.discountPercent}% (đơn từ{' '}
-              {formatKg(volumeDiscount(q.grams)!.fromGrams)} nhựa)
+              Giảm {price.discountPercent}% (đơn từ{' '}
+              {formatKg(volumeDiscount(totalGrams)!.fromGrams)} nhựa)
             </dt>
-            <dd className='whitespace-nowrap'>
-              −{formatVnd(q.price.discount)}
-            </dd>
+            <dd className='whitespace-nowrap'>−{formatVnd(price.discount)}</dd>
           </div>
         )}
         <div className='flex justify-between gap-3 border-t border-border pt-0.5 font-semibold text-foreground'>
-          <dt>Tổng (làm tròn)</dt>
-          <dd className='whitespace-nowrap'>{formatVnd(q.price.final)}</dd>
+          <dt>Tổng{quantity > 1 ? ` ${quantity} chiếc` : ''} (làm tròn)</dt>
+          <dd className='whitespace-nowrap'>{formatVnd(price.final)}</dd>
         </div>
+        {quantity > 1 && (
+          <div className='flex justify-between gap-3'>
+            <dt>Mỗi chiếc khoảng</dt>
+            <dd className='whitespace-nowrap'>
+              {formatVnd(price.final / quantity)}
+            </dd>
+          </div>
+        )}
       </dl>
-      {q.grams >= DEPOSIT.fromGrams && (
+      {totalGrams >= DEPOSIT.fromGrams && (
         <p className='rounded-lg bg-primary/10 px-2 py-1.5 text-xs text-foreground'>
           Đơn từ {formatKg(DEPOSIT.fromGrams)} nhựa chỉ cần cọc trước{' '}
           <b>
-            {DEPOSIT.percent}% ({formatVnd((q.price.final * DEPOSIT.percent) / 100)})
+            {DEPOSIT.percent}% (
+            {formatVnd((price.final * DEPOSIT.percent) / 100)})
           </b>
           , phần còn lại thanh toán khi nhận hàng.
         </p>
       )}
-      {q.price.belowMinimum && (
+      {price.belowMinimum && (
         <p className='rounded-lg bg-amber-500/10 px-2 py-1.5 text-xs text-amber-800 dark:text-amber-300'>
           Shop nhận in theo yêu cầu từ {formatVnd(MIN_ORDER)}, nên bạn cần đặt
-          ít nhất <b>{q.price.minQuantity} sản phẩm này</b> (
-          {q.price.minQuantity} × {formatVnd(q.price.final)} ={' '}
-          {formatVnd(q.price.minQuantity * q.price.final)}).
+          ít nhất <b>{unit.minQuantity} sản phẩm này</b> ({unit.minQuantity} ×{' '}
+          {formatVnd(unit.final)} = {formatVnd(unit.minQuantity * unit.final)}).
         </p>
       )}
     </>
@@ -143,6 +161,7 @@ export function PrintQuoteCalculator() {
   const [gramsInput, setGramsInput] = useState('')
   const [printHours, setPrintHours] = useState('')
   const [printMinutes, setPrintMinutes] = useState('')
+  const [quantityInput, setQuantityInput] = useState('1')
 
   const handleLink = async () => {
     if (!link.trim()) return
@@ -186,8 +205,13 @@ export function PrintQuoteCalculator() {
   const toNumber = (v: string) => Math.max(0, Number(v.replace(',', '.')) || 0)
   const manualGrams = toNumber(gramsInput)
   const manualHours = toNumber(printHours) + toNumber(printMinutes) / 60
+  // Copies of the same print in one order; at least 1.
+  const quantity = Math.max(1, Math.floor(toNumber(quantityInput)))
+  const setQuantity = (n: number) => setQuantityInput(String(Math.max(1, n)))
   const manualQuote =
-    manualGrams > 0 || manualHours > 0 ? quote(manualGrams, manualHours) : null
+    manualGrams > 0 || manualHours > 0
+      ? orderQuote(manualGrams, manualHours, quantity)
+      : null
 
   return (
     <div
@@ -236,6 +260,49 @@ export function PrintQuoteCalculator() {
         ))}
       </div>
 
+      <div className='flex items-center justify-between gap-3'>
+        <label
+          htmlFor='print-quantity'
+          className='text-sm font-medium text-foreground'
+        >
+          Số lượng in
+          <span className='block text-xs font-normal text-muted-foreground'>
+            Số chiếc in của cùng một mẫu
+          </span>
+        </label>
+        <div className='flex items-center gap-1'>
+          <Button
+            type='button'
+            variant='outline'
+            size='icon'
+            onClick={() => setQuantity(quantity - 1)}
+            disabled={quantity <= 1}
+            aria-label='Bớt 1 chiếc'
+          >
+            <Minus className='w-4 h-4' />
+          </Button>
+          <Input
+            id='print-quantity'
+            inputMode='numeric'
+            value={quantityInput}
+            onChange={(e) =>
+              setQuantityInput(e.target.value.replace(/\D/g, ''))
+            }
+            onBlur={() => setQuantity(quantity)}
+            className='w-16 bg-background text-center'
+          />
+          <Button
+            type='button'
+            variant='outline'
+            size='icon'
+            onClick={() => setQuantity(quantity + 1)}
+            aria-label='Thêm 1 chiếc'
+          >
+            <Plus className='w-4 h-4' />
+          </Button>
+        </div>
+      </div>
+
       {mode === 'manual' ? (
         <div className='space-y-3'>
           <div className='grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-2'>
@@ -273,7 +340,9 @@ export function PrintQuoteCalculator() {
           {manualQuote ? (
             <div className='rounded-xl border-2 border-primary bg-primary/5 p-3 space-y-1.5 text-sm'>
               <div className='flex items-start justify-between gap-3'>
-                <p className='font-medium text-foreground'>Giá in ước tính</p>
+                <p className='font-medium text-foreground'>
+                  Giá in ước tính{quantity > 1 ? ` (${quantity} chiếc)` : ''}
+                </p>
                 <p className='font-bold text-primary whitespace-nowrap'>
                   ≈ {formatVnd(manualQuote.final)}
                 </p>
@@ -281,7 +350,7 @@ export function PrintQuoteCalculator() {
               <QuoteBreakdown
                 grams={manualGrams}
                 hours={manualHours}
-                price={manualQuote}
+                quantity={quantity}
               />
             </div>
           ) : null}
@@ -389,13 +458,16 @@ export function PrintQuoteCalculator() {
                           {q.title}
                         </p>
                         <p className='font-bold text-primary whitespace-nowrap'>
-                          ≈ {formatVnd(q.price.final)}
+                          ≈{' '}
+                          {formatVnd(
+                            orderQuote(q.grams, q.hours, quantity).final
+                          )}
                         </p>
                       </div>
                       <QuoteBreakdown
                         grams={q.grams}
                         hours={q.hours}
-                        price={q.price}
+                        quantity={quantity}
                       />
                     </li>
                   )
