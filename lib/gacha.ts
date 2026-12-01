@@ -1,5 +1,5 @@
 export const FACEBOOK_PAGE_URL =
-  'https://www.facebook.com/profile.php?id=61550244332051'
+  'https://www.facebook.com/in3dhmworkshop'
 export const MESSENGER_URL = 'https://m.me/61550244332051'
 
 // Temporarily hidden at the owner's request: removes the nav link and makes /gacha return 404.

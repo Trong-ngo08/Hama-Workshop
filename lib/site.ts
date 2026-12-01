@@ -12,7 +12,7 @@ export const BUSINESS = {
   locality: 'Nha Trang',
   region: 'Khánh Hòa',
   addressText: 'Phước Đồng, Nam Nha Trang, Khánh Hòa',
-  facebook: 'https://www.facebook.com/profile.php?id=61550244332051',
+  facebook: 'https://www.facebook.com/in3dhmworkshop',
   zalo: 'https://zalo.me/0984702938',
   tiktok: 'https://www.tiktok.com/@hmworkshop_official'
 }

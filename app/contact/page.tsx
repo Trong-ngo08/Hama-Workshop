@@ -77,7 +77,7 @@ export default function ContactPage() {
                           asChild
                         >
                           <Link
-                            href='https://www.facebook.com/profile.php?id=61550244332051'
+                            href='https://www.facebook.com/in3dhmworkshop'
                             target='_blank'
                           >
                             <Image

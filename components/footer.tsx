@@ -88,7 +88,7 @@ export function Footer() {
               </div>
               <div className='flex items-center gap-6'>
                 <Link
-                  href='https://www.facebook.com/profile.php?id=61550244332051'
+                  href='https://www.facebook.com/in3dhmworkshop'
                   target='_blank'
                   className='text-muted-foreground hover:text-primary transition-colors flex items-start gap-2 group'
                 >
