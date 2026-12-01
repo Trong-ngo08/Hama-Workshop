@@ -13,24 +13,31 @@ import {
   VOLUME_DISCOUNTS,
   DEPOSIT
 } from '@/lib/print-quote'
-import { BUSINESS } from '@/lib/site'
+import {
+  BUSINESS,
+  KHANH_HOA_AREAS,
+  MAP_QUERY,
+  MAP_URL,
+  SITE_URL
+} from '@/lib/site'
 import { ExternalLink, Printer, Star } from 'lucide-react'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: { absolute: 'In 3D theo yêu cầu tại Nha Trang – Bảng giá | HMWorkshop' },
-  description:
-    'Dịch vụ in 3D theo yêu cầu tại Nha Trang bằng nhựa PETG. Giá 800đ/gam + 8.000đ/giờ in, dán link MakerWorld xem giá ngay, giao hàng toàn quốc.',
+  title: {
+    absolute: 'In 3D Nha Trang, Khánh Hòa theo yêu cầu – Bảng giá | HMWorkshop'
+  },
+  description: `Dịch vụ in 3D theo yêu cầu tại Nha Trang, Khánh Hòa bằng nhựa PETG. Giá ${formatVnd(PRICE_PER_GRAM)}/gam + ${formatVnd(PRICE_PER_HOUR)}/giờ in, dán link MakerWorld xem giá ngay, giao toàn quốc.`,
   alternates: { canonical: '/in-theo-yeu-cau' },
   openGraph: {
     type: 'website',
     locale: 'vi_VN',
     url: '/in-theo-yeu-cau',
     siteName: 'HMWorkshop',
-    title: 'In 3D theo yêu cầu tại Nha Trang | HMWorkshop',
+    title: 'In 3D Nha Trang, Khánh Hòa theo yêu cầu – Bảng giá | HMWorkshop',
     description:
-      'Dán link mẫu MakerWorld để xem giá in 3D ngay. Nhựa PETG, xưởng tại Nha Trang, giao toàn quốc.',
-    images: [{ url: '/hero-image.jpg', width: 1200, height: 630 }]
+      'Dán link mẫu MakerWorld để xem giá in 3D ngay. Nhựa PETG, xưởng tại Nha Trang, Khánh Hòa, giao toàn quốc.',
+    images: [{ url: '/hero-image.jpg', width: 2048, height: 1153 }]
   }
 }
 
@@ -41,7 +48,18 @@ const FAQS = [
   },
   {
     q: 'Giá in 3D theo yêu cầu được tính thế nào?',
-    a: `Giá = số gam nhựa × ${formatVnd(PRICE_PER_GRAM)} + số giờ in × ${formatVnd(PRICE_PER_HOUR)}. Dán link mẫu MakerWorld vào bảng tính giá ở trên là thấy giá ngay. Shop nhận đơn in theo yêu cầu từ ${formatVnd(MIN_ORDER)}. Đơn lớn được giảm giá: ${[...VOLUME_DISCOUNTS].reverse().map((t) => `giảm ${t.percent}% cho đơn từ ${formatKg(t.fromGrams)} nhựa`).join(', ')}. Đơn từ ${formatKg(DEPOSIT.fromGrams)} nhựa chỉ cần cọc ${DEPOSIT.percent}%.`
+    a: `Giá = số gam nhựa × ${formatVnd(PRICE_PER_GRAM)} + số giờ in × ${formatVnd(PRICE_PER_HOUR)}. Dán link mẫu MakerWorld vào bảng tính giá ở trên là thấy giá ngay. Shop nhận đơn in theo yêu cầu từ ${formatVnd(MIN_ORDER)}. Đơn lớn được giảm giá: ${[
+      ...VOLUME_DISCOUNTS
+    ]
+      .reverse()
+      .map((t) => `giảm ${t.percent}% cho đơn từ ${formatKg(t.fromGrams)} nhựa`)
+      .join(
+        ', '
+      )}. Đơn từ ${formatKg(DEPOSIT.fromGrams)} nhựa chỉ cần cọc ${DEPOSIT.percent}%.`
+  },
+  {
+    q: 'Ở Cam Ranh, Ninh Hòa hay nơi khác trong Khánh Hòa có đặt in 3D được không?',
+    a: `Được. Shop nhận đơn in 3D khắp Khánh Hòa (${KHANH_HOA_AREAS.join(', ')}…) và giao hàng toàn quốc. Bạn dán link mẫu để xem giá rồi nhắn tin cho shop, sản phẩm in xong sẽ được gửi tận nơi.`
   },
   {
     q: 'Shop in bằng nhựa gì?',
@@ -75,6 +93,45 @@ const faqJsonLd = {
   }))
 }
 
+const PAGE_URL = `${SITE_URL}/in-theo-yeu-cau`
+
+/** The custom print service, so Google can tie the page to the local shop. */
+const serviceJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  '@id': `${PAGE_URL}#service`,
+  name: 'In 3D theo yêu cầu tại Nha Trang, Khánh Hòa',
+  serviceType: 'In 3D theo yêu cầu',
+  description: `In 3D theo mẫu khách chọn bằng nhựa PETG tại xưởng ở ${BUSINESS.addressText}. Giá ${formatVnd(PRICE_PER_GRAM)}/gam nhựa + ${formatVnd(PRICE_PER_HOUR)}/giờ in.`,
+  url: PAGE_URL,
+  provider: { '@id': `${SITE_URL}/#business` },
+  areaServed: [
+    ...KHANH_HOA_AREAS.map((name) => ({ '@type': 'City', name })),
+    { '@type': 'State', name: 'Khánh Hòa' },
+    { '@type': 'Country', name: 'Việt Nam' }
+  ],
+  offers: {
+    '@type': 'Offer',
+    priceCurrency: 'VND',
+    price: MIN_ORDER,
+    description: `Đơn in theo yêu cầu từ ${formatVnd(MIN_ORDER)}`
+  }
+}
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: SITE_URL },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'In 3D theo yêu cầu',
+      item: PAGE_URL
+    }
+  ]
+}
+
 const MAKERWORLD_URL = 'https://makerworld.com/vi'
 
 function StepNumber({ n }: { n: number }) {
@@ -98,7 +155,7 @@ export default function CustomPrintGuidePage() {
               In 3D theo yêu cầu
             </Badge>
             <h1 className='text-3xl lg:text-4xl font-bold'>
-              In 3D theo yêu cầu tại Nha Trang
+              In 3D theo yêu cầu tại Nha Trang, Khánh Hòa
             </h1>
             <p className='text-lg text-muted-foreground text-pretty'>
               HMWorkshop là xưởng in 3D ở Nha Trang, nhận in mô hình, quà tặng,
@@ -118,7 +175,11 @@ export default function CustomPrintGuidePage() {
                   phẩm bạn muốn in rồi copy link trang mẫu đó.
                 </p>
                 <Button asChild size='sm' className='rounded-full'>
-                  <a href={MAKERWORLD_URL} target='_blank' rel='noopener noreferrer'>
+                  <a
+                    href={MAKERWORLD_URL}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                  >
                     Mở MakerWorld
                     <ExternalLink className='w-3 h-3' />
                   </a>
@@ -129,9 +190,12 @@ export default function CustomPrintGuidePage() {
             <li className='flex gap-4'>
               <StepNumber n={2} />
               <div className='space-y-3 min-w-0 flex-1'>
-                <h2 className='text-xl font-bold pt-1'>Dán link để xem giá in</h2>
+                <h2 className='text-xl font-bold pt-1'>
+                  Dán link để xem giá in
+                </h2>
                 <p className='text-muted-foreground'>
-                  Dán link mẫu MakerWorld vào ô bên dưới, giá in sẽ hiện ra ngay.
+                  Dán link mẫu MakerWorld vào ô bên dưới, giá in sẽ hiện ra
+                  ngay.
                 </p>
                 <PrintQuoteCalculator />
                 <div className='rounded-xl border border-border bg-muted/40 p-4 text-sm space-y-1'>
@@ -140,17 +204,24 @@ export default function CustomPrintGuidePage() {
                   </p>
                   <ul className='list-disc pl-5 text-muted-foreground space-y-1'>
                     <li>
-                      Tiền nhựa: <b className='text-foreground'>{formatVnd(PRICE_PER_GRAM)}/gam</b>{' '}
+                      Tiền nhựa:{' '}
+                      <b className='text-foreground'>
+                        {formatVnd(PRICE_PER_GRAM)}/gam
+                      </b>{' '}
                       nhựa PETG mà mẫu sử dụng.
                     </li>
                     <li>
-                      Tiền máy in: <b className='text-foreground'>{formatVnd(PRICE_PER_HOUR)}/giờ</b>{' '}
+                      Tiền máy in:{' '}
+                      <b className='text-foreground'>
+                        {formatVnd(PRICE_PER_HOUR)}/giờ
+                      </b>{' '}
                       in.
                     </li>
                   </ul>
                   <p className='text-muted-foreground'>
                     Ví dụ: mẫu dùng 100 g nhựa, in 5 giờ = 100 ×{' '}
-                    {formatVnd(PRICE_PER_GRAM)} + 5 × {formatVnd(PRICE_PER_HOUR)} ={' '}
+                    {formatVnd(PRICE_PER_GRAM)} + 5 ×{' '}
+                    {formatVnd(PRICE_PER_HOUR)} ={' '}
                     {formatVnd(100 * PRICE_PER_GRAM + 5 * PRICE_PER_HOUR)}.
                   </p>
                   <p className='font-semibold text-foreground pt-2'>
@@ -218,9 +289,7 @@ export default function CustomPrintGuidePage() {
           <div className='mt-10 rounded-2xl border border-primary/30 bg-primary/5 p-5 space-y-4'>
             <p className='font-bold text-foreground'>Lưu ý</p>
             <ul className='list-disc pl-5 text-sm text-muted-foreground space-y-1.5'>
-              <li>
-                Giá trên đã bao gồm in và gỡ sản phẩm thô.
-              </li>
+              <li>Giá trên đã bao gồm in và gỡ sản phẩm thô.</li>
               <li>
                 Chưa bao gồm xử lý chi tiết và lắp ghép với các mẫu có độ khó
                 cao.
@@ -245,6 +314,11 @@ export default function CustomPrintGuidePage() {
               đúng như mẫu. Khách ở Nha Trang có thể nhắn tin hẹn nhận tại
               xưởng, khách ở tỉnh khác shop gửi giao hàng toàn quốc.
             </p>
+            <p className='text-muted-foreground'>
+              Shop nhận in 3D cho khách khắp Khánh Hòa:{' '}
+              {KHANH_HOA_AREAS.join(', ')}. Bạn đặt online, sản phẩm in xong
+              được gửi tận nơi.
+            </p>
             <div className='grid gap-4 sm:grid-cols-3'>
               <div className='rounded-xl border border-border bg-card p-4 space-y-1'>
                 <h3 className='font-semibold'>Nhựa PETG bền</h3>
@@ -256,7 +330,8 @@ export default function CustomPrintGuidePage() {
               <div className='rounded-xl border border-border bg-card p-4 space-y-1'>
                 <h3 className='font-semibold'>Giá minh bạch</h3>
                 <p className='text-sm text-muted-foreground'>
-                  {formatVnd(PRICE_PER_GRAM)}/gam nhựa + {formatVnd(PRICE_PER_HOUR)}
+                  {formatVnd(PRICE_PER_GRAM)}/gam nhựa +{' '}
+                  {formatVnd(PRICE_PER_HOUR)}
                   /giờ in. Dán link là thấy giá, không phải chờ báo giá.
                 </p>
               </div>
@@ -297,11 +372,19 @@ export default function CustomPrintGuidePage() {
               >
                 {BUSINESS.phone}
               </a>
-              .
+              .{' '}
+              <a
+                href={MAP_URL}
+                target='_blank'
+                rel='noopener noreferrer'
+                className='font-semibold text-primary hover:underline'
+              >
+                Xem đường đi trên Google Maps
+              </a>
             </p>
             <iframe
               title='Bản đồ xưởng HMWorkshop tại Nha Trang'
-              src={`https://www.google.com/maps?q=${encodeURIComponent(`${BUSINESS.street}, ${BUSINESS.locality}, ${BUSINESS.region}`)}&output=embed`}
+              src={`https://www.google.com/maps?q=${encodeURIComponent(MAP_QUERY)}&output=embed`}
               className='w-full h-72 rounded-xl border border-border'
               loading='lazy'
               referrerPolicy='no-referrer-when-downgrade'
@@ -312,6 +395,14 @@ export default function CustomPrintGuidePage() {
       <script
         type='application/ld+json'
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
+      <script
+        type='application/ld+json'
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}
+      />
+      <script
+        type='application/ld+json'
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
       <Footer />

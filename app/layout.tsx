@@ -5,7 +5,7 @@ import type React from 'react'
 import { FloatingContact } from '@/components/floating-contact'
 import { SiteThemeProvider } from '@/components/site-theme-provider'
 import { Toaster } from '@/components/ui/sonner'
-import { SITE_URL, localBusinessJsonLd } from '@/lib/site'
+import { SITE_URL, localBusinessJsonLd, websiteJsonLd } from '@/lib/site'
 import './globals.css'
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -23,15 +23,19 @@ const spaceMono = Space_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'In 3D theo yêu cầu tại Nha Trang | HMWorkshop',
-    template: '%s | HMWorkshop – In 3D theo yêu cầu'
+    default: 'In 3D Nha Trang, Khánh Hòa theo yêu cầu | HMWorkshop',
+    template: '%s | HMWorkshop In 3D Nha Trang'
   },
   description:
-    'Xưởng in 3D theo yêu cầu tại Nha Trang: mô hình, quà tặng, đèn ngủ, decor in nhựa PETG. Dán link MakerWorld để xem giá ngay, giao hàng toàn quốc.',
+    'Xưởng in 3D theo yêu cầu tại Nha Trang, Khánh Hòa: mô hình, quà tặng, móc khóa, đèn ngủ, decor in nhựa PETG. Dán link MakerWorld xem giá ngay, giao hàng toàn quốc.',
   keywords: [
     'in 3d',
     'in 3d theo yêu cầu',
     'in 3d nha trang',
+    'in 3d khánh hòa',
+    'dịch vụ in 3d nha trang',
+    'xưởng in 3d nha trang',
+    'in mô hình 3d nha trang',
     'cá nhân hóa',
     'quà tặng cá nhân hóa',
     'đèn ngủ in 3d',
@@ -57,14 +61,14 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'vi_VN',
     siteName: 'HMWorkshop',
-    title: 'In 3D theo yêu cầu tại Nha Trang | HMWorkshop',
+    title: 'In 3D Nha Trang, Khánh Hòa theo yêu cầu | HMWorkshop',
     description:
-      'Xưởng in 3D theo yêu cầu tại Nha Trang – mô hình, quà tặng, decor in nhựa PETG.',
+      'Xưởng in 3D theo yêu cầu tại Nha Trang, Khánh Hòa – mô hình, quà tặng, decor in nhựa PETG.',
     images: [
       {
         url: '/hero-image.jpg',
-        width: 1200,
-        height: 630,
+        width: 2048,
+        height: 1153,
         alt: 'Sản phẩm in 3D cá nhân hóa – HMWorkshop'
       }
     ]
@@ -72,9 +76,9 @@ export const metadata: Metadata = {
 
   twitter: {
     card: 'summary_large_image',
-    title: 'In 3D theo yêu cầu tại Nha Trang | HMWorkshop',
+    title: 'In 3D Nha Trang, Khánh Hòa theo yêu cầu | HMWorkshop',
     description:
-      'Xưởng in 3D theo yêu cầu tại Nha Trang. Không rập khuôn, không đại trà.',
+      'Xưởng in 3D theo yêu cầu tại Nha Trang, Khánh Hòa. Không rập khuôn, không đại trà.',
     images: ['/hero-image.jpg']
   },
 
@@ -99,7 +103,13 @@ export default function RootLayout({
       <body className='font-sans antialiased'>
         <script
           type='application/ld+json'
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(localBusinessJsonLd)
+          }}
+        />
+        <script
+          type='application/ld+json'
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
         <SiteThemeProvider>
           {children}

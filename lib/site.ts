@@ -13,8 +13,29 @@ export const BUSINESS = {
   region: 'Khánh Hòa',
   addressText: 'Phước Đồng, Nam Nha Trang, Khánh Hòa',
   facebook: 'https://www.facebook.com/profile.php?id=61550244332051',
-  zalo: 'https://zalo.me/0984702938'
+  zalo: 'https://zalo.me/0984702938',
+  tiktok: 'https://www.tiktok.com/@hmworkshop_official'
 }
+
+/** Google Maps search for the shop's address, shared by the map embed and structured data. */
+export const MAP_QUERY = `${BUSINESS.street}, ${BUSINESS.locality}, ${BUSINESS.region}`
+export const MAP_URL = `https://www.google.com/maps?q=${encodeURIComponent(MAP_QUERY)}`
+
+/**
+ * Towns in Khánh Hòa (including the former Ninh Thuận, merged into the
+ * province in 2025) that the shop delivers to, for local search copy.
+ */
+export const KHANH_HOA_AREAS = [
+  'Nha Trang',
+  'Cam Ranh',
+  'Ninh Hòa',
+  'Diên Khánh',
+  'Cam Lâm',
+  'Vạn Ninh',
+  'Khánh Vĩnh',
+  'Khánh Sơn',
+  'Phan Rang'
+]
 
 /** schema.org LocalBusiness for the shop, rendered once in the root layout. */
 export const localBusinessJsonLd = {
@@ -22,9 +43,22 @@ export const localBusinessJsonLd = {
   '@type': 'LocalBusiness',
   '@id': `${SITE_URL}/#business`,
   name: BUSINESS.name,
+  alternateName: 'HMWorkshop – In 3D Nha Trang',
   description:
-    'Xưởng in 3D theo yêu cầu tại Nha Trang: mô hình, quà tặng, đèn ngủ, decor in bằng nhựa PETG.',
+    'Xưởng in 3D theo yêu cầu tại Nha Trang, Khánh Hòa: mô hình, quà tặng, móc khóa, đèn ngủ, decor in bằng nhựa PETG.',
   url: SITE_URL,
+  hasMap: MAP_URL,
+  knowsAbout: [
+    'In 3D',
+    'In 3D theo yêu cầu',
+    'In mô hình 3D',
+    'Nhựa PETG',
+    'Quà tặng cá nhân hóa'
+  ],
+  makesOffer: {
+    '@type': 'Offer',
+    itemOffered: { '@id': `${SITE_URL}/in-theo-yeu-cau#service` }
+  },
   logo: `${SITE_URL}/logo.png`,
   image: `${SITE_URL}/hero-image.jpg`,
   telephone: BUSINESS.phoneIntl,
@@ -37,7 +71,11 @@ export const localBusinessJsonLd = {
     addressRegion: BUSINESS.region,
     addressCountry: 'VN'
   },
-  areaServed: ['Nha Trang', 'Khánh Hòa', 'Việt Nam'],
+  areaServed: [
+    ...KHANH_HOA_AREAS.map((name) => ({ '@type': 'City', name })),
+    { '@type': 'State', name: 'Khánh Hòa' },
+    { '@type': 'Country', name: 'Việt Nam' }
+  ],
   openingHoursSpecification: [
     {
       '@type': 'OpeningHoursSpecification',
@@ -52,5 +90,17 @@ export const localBusinessJsonLd = {
       closes: '17:00'
     }
   ],
-  sameAs: [BUSINESS.facebook, BUSINESS.zalo]
+  sameAs: [BUSINESS.facebook, BUSINESS.tiktok, BUSINESS.zalo]
+}
+
+/** schema.org WebSite: tells Google the site name to show in results. */
+export const websiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${SITE_URL}/#website`,
+  name: BUSINESS.name,
+  alternateName: ['HM Workshop', 'HMWorkshop In 3D Nha Trang'],
+  url: SITE_URL,
+  inLanguage: 'vi-VN',
+  publisher: { '@id': `${SITE_URL}/#business` }
 }

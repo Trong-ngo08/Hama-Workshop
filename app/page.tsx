@@ -26,10 +26,10 @@ export const metadata: Metadata = {
     locale: 'vi_VN',
     url: '/',
     siteName: 'HMWorkshop',
-    title: 'In 3D theo yêu cầu tại Nha Trang | HMWorkshop',
+    title: 'In 3D Nha Trang, Khánh Hòa theo yêu cầu | HMWorkshop',
     description:
-      'Xưởng in 3D theo yêu cầu tại Nha Trang – mô hình, quà tặng, decor in nhựa PETG.',
-    images: [{ url: '/hero-image.jpg', width: 1200, height: 630 }]
+      'Xưởng in 3D theo yêu cầu tại Nha Trang, Khánh Hòa – mô hình, quà tặng, decor in nhựa PETG.',
+    images: [{ url: '/hero-image.jpg', width: 2048, height: 1153 }]
   }
 }
 

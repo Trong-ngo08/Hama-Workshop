@@ -82,15 +82,21 @@ export default function ProductPageClient({
     name: product.name,
     description: product.description,
     image: product.images,
+    url: `${BASE_URL}${productPath(product)}`,
+    sku: product.id,
     offers: {
       '@type': 'Offer',
-      price: product.price,
+      url: `${BASE_URL}${productPath(product)}`,
+      // Must match the price shown on the page, including any sale price.
+      price: product.sale_price || product.price,
       priceCurrency: 'VND',
+      itemCondition: 'https://schema.org/NewCondition',
       availability: product.is_available
         ? 'https://schema.org/InStock'
         : 'https://schema.org/OutOfStock',
       seller: {
         '@type': 'Organization',
+        '@id': `${BASE_URL}/#business`,
         name: 'HMWorkshop'
       }
     },
