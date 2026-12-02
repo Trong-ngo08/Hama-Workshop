@@ -1,12 +1,12 @@
 'use client'
 
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
   MIN_ORDER,
   PRICE_PER_HOUR,
   DEPOSIT,
-  GRAM_PRICE_TEXT,
+  GRAM_PRICE_TIERS,
   convertToPetg,
   formatDuration,
   formatKg,
@@ -16,8 +16,21 @@ import {
   quote,
   type FilamentUsage
 } from '@/lib/print-quote'
-import { Calculator, Loader2, Minus, Plus, RotateCcw, Star } from 'lucide-react'
-import { useState } from 'react'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger
+} from '@/components/ui/popover'
+import {
+  Calculator,
+  Info,
+  Loader2,
+  Minus,
+  Plus,
+  RotateCcw,
+  Star
+} from 'lucide-react'
+import { useRef, useState } from 'react'
 
 interface MakerWorldInstance {
   id: number
@@ -55,35 +68,118 @@ function quoteInstance(inst: MakerWorldInstance) {
   }
 }
 
-/** Tier prices and deposit, as one line under the calculator. */
-const PRICING_TEXT = `Giá nhựa theo tổng số nhựa của cả đơn: ${GRAM_PRICE_TEXT}. Đơn từ ${formatKg(DEPOSIT.fromGrams)} chỉ cần cọc ${DEPOSIT.percent}%.`
+/** Cheapest plastic price, reached by the largest orders. */
+const LOWEST_GRAM_PRICE = GRAM_PRICE_TIERS[0].price
 
 /**
- * Price of an order of `quantity` copies of one print plus accessories. The
- * plastic price tier and deposit follow the plastic of the whole order.
+ * One-line price summary with a "Chi tiết" button. The full price table opens
+ * on hover, and on tap or keyboard focus for touch screens.
  */
-function orderQuote(
-  grams: number,
-  hours: number,
-  quantity: number,
-  accessories = 0
-) {
-  return quote(grams * quantity, hours * quantity, accessories)
+function PriceSummary() {
+  const [open, setOpen] = useState(false)
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  // A short delay lets the pointer cross the gap from the button to the table.
+  const show = () => {
+    clearTimeout(closeTimer.current)
+    setOpen(true)
+  }
+  const hide = () => {
+    closeTimer.current = setTimeout(() => setOpen(false), 150)
+  }
+  const tiers = [...GRAM_PRICE_TIERS].reverse()
+
+  return (
+    <div className='flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/60 px-3 py-2'>
+      <p className='text-sm text-foreground'>
+        Giá in chỉ từ{' '}
+        <b className='text-primary'>{formatVnd(LOWEST_GRAM_PRICE)}/g</b> nhựa
+      </p>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger
+          className={buttonVariants({
+            variant: 'outline',
+            size: 'sm',
+            className: 'h-7 gap-1 px-2.5 text-xs'
+          })}
+          onMouseEnter={show}
+          onMouseLeave={hide}
+        >
+          <Info className='w-3.5 h-3.5' />
+          Chi tiết
+        </PopoverTrigger>
+        <PopoverContent
+          align='end'
+          className='w-80 space-y-3 text-xs'
+          onMouseEnter={show}
+          onMouseLeave={hide}
+        >
+          <p className='text-sm font-bold text-foreground'>Bảng giá in 3D</p>
+          <table className='w-full'>
+            <thead>
+              <tr className='border-b border-border text-left text-muted-foreground'>
+                <th className='pb-1 font-medium'>Tổng nhựa cả đơn</th>
+                <th className='pb-1 text-right font-medium'>Giá nhựa</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tiers.map((t) => (
+                <tr key={t.fromGrams} className='border-b border-border/50'>
+                  <td className='py-1'>
+                    {t.fromGrams === 0
+                      ? `Dưới ${formatKg(tiers[1].fromGrams)}`
+                      : `Từ ${formatKg(t.fromGrams)}`}
+                  </td>
+                  <td className='py-1 text-right font-semibold text-primary'>
+                    {formatVnd(t.price)}/g
+                  </td>
+                </tr>
+              ))}
+              <tr>
+                <td className='pt-1'>Giờ máy in</td>
+                <td className='pt-1 text-right font-semibold text-foreground'>
+                  {formatVnd(PRICE_PER_HOUR)}/giờ
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <ul className='list-disc space-y-0.5 pl-4 text-muted-foreground'>
+            <li>
+              Giá = số gam nhựa × giá nhựa + số giờ in ×{' '}
+              {formatVnd(PRICE_PER_HOUR)}, làm tròn đến 1.000đ.
+            </li>
+            <li>Một giá nhựa cho toàn bộ số gram, theo tổng nhựa cả đơn.</li>
+            <li>Nhựa PETG. Nhận đơn theo yêu cầu từ {formatVnd(MIN_ORDER)}.</li>
+            <li>
+              Đơn từ {formatKg(DEPOSIT.fromGrams)} nhựa chỉ cần cọc{' '}
+              {DEPOSIT.percent}%.
+            </li>
+            <li>Phí ship tính riêng theo kiện thực tế.</li>
+          </ul>
+        </PopoverContent>
+      </Popover>
+    </div>
+  )
 }
 
-/** Plastic, machine time, accessories, total and deposit for `quantity` copies of one print. */
+/**
+ * Price of an order of `quantity` copies of one print. The
+ * plastic price tier and deposit follow the plastic of the whole order.
+ */
+function orderQuote(grams: number, hours: number, quantity: number) {
+  return quote(grams * quantity, hours * quantity)
+}
+
+/** Plastic, machine time, total and deposit for `quantity` copies of one print. */
 function QuoteBreakdown({
   grams,
   hours,
-  quantity,
-  accessories
+  quantity
 }: {
   grams: number
   hours: number
   quantity: number
-  accessories: number
 }) {
-  const price = orderQuote(grams, hours, quantity, accessories)
+  const price = orderQuote(grams, hours, quantity)
   const unit = quote(grams, hours)
   const times = quantity > 1 ? `${quantity} × ` : ''
   return (
@@ -104,14 +200,6 @@ function QuoteBreakdown({
           </dt>
           <dd className='whitespace-nowrap'>{formatVnd(price.timeCost)}</dd>
         </div>
-        {price.accessories > 0 && (
-          <div className='flex justify-between gap-3'>
-            <dt>Phụ kiện</dt>
-            <dd className='whitespace-nowrap'>
-              {formatVnd(price.accessories)}
-            </dd>
-          </div>
-        )}
         <div className='flex justify-between gap-3 border-t border-border pt-0.5 font-semibold text-foreground'>
           <dt>Tổng{quantity > 1 ? ` ${quantity} chiếc` : ''} (làm tròn)</dt>
           <dd className='whitespace-nowrap'>{formatVnd(price.final)}</dd>
@@ -156,7 +244,6 @@ export function PrintQuoteCalculator() {
   const [printHours, setPrintHours] = useState('')
   const [printMinutes, setPrintMinutes] = useState('')
   const [quantityInput, setQuantityInput] = useState('1')
-  const [accessoriesInput, setAccessoriesInput] = useState('')
 
   const handleLink = async () => {
     if (!link.trim()) return
@@ -203,11 +290,9 @@ export function PrintQuoteCalculator() {
   // Copies of the same print in one order; at least 1.
   const quantity = Math.max(1, Math.floor(toNumber(quantityInput)))
   const setQuantity = (n: number) => setQuantityInput(String(Math.max(1, n)))
-  // Accessories for the whole order, in đồng; typed with or without dots.
-  const accessories = Number(accessoriesInput.replace(/\D/g, '')) || 0
   const manualQuote =
     manualGrams > 0 || manualHours > 0
-      ? orderQuote(manualGrams, manualHours, quantity, accessories)
+      ? orderQuote(manualGrams, manualHours, quantity)
       : null
 
   return (
@@ -300,26 +385,6 @@ export function PrintQuoteCalculator() {
         </div>
       </div>
 
-      <div className='flex items-center justify-between gap-3'>
-        <label
-          htmlFor='print-accessories'
-          className='text-sm font-medium text-foreground'
-        >
-          Phụ kiện (đ)
-          <span className='block text-xs font-normal text-muted-foreground'>
-            Dây móc, clicker… cho cả đơn, không có thì để trống
-          </span>
-        </label>
-        <Input
-          id='print-accessories'
-          inputMode='numeric'
-          value={accessories ? accessories.toLocaleString('vi-VN') : ''}
-          onChange={(e) => setAccessoriesInput(e.target.value)}
-          placeholder='0'
-          className='w-32 bg-background text-right'
-        />
-      </div>
-
       {mode === 'manual' ? (
         <div className='space-y-3'>
           <div className='grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-2'>
@@ -368,19 +433,12 @@ export function PrintQuoteCalculator() {
                 grams={manualGrams}
                 hours={manualHours}
                 quantity={quantity}
-                accessories={accessories}
               />
             </div>
           ) : null}
           <p className='text-xs text-muted-foreground leading-relaxed'>
             Lấy số gam nhựa và thời gian in trong phần mềm slicer (Bambu Studio,
-            Orca…), tính theo nhựa PETG.{' '}
-            <span className='font-semibold text-foreground'>
-              Nhận đơn theo yêu cầu từ {formatVnd(MIN_ORDER)}.
-            </span>{' '}
-            <span className='font-semibold text-primary'>
-              {PRICING_TEXT}
-            </span>
+            Orca…), tính theo nhựa PETG.
           </p>
         </div>
       ) : (
@@ -414,19 +472,7 @@ export function PrintQuoteCalculator() {
             </p>
           )}
 
-          {!design || quotes.length === 0 ? (
-            <p className='text-xs text-muted-foreground leading-relaxed'>
-              Giá = số gam nhựa × giá nhựa + số giờ in ×{' '}
-              {formatVnd(PRICE_PER_HOUR)} + phụ kiện, làm tròn đến 1.000đ. Nhựa
-              PETG, phí ship tính riêng.{' '}
-              <span className='font-semibold text-foreground'>
-                Nhận đơn theo yêu cầu từ {formatVnd(MIN_ORDER)}.
-              </span>{' '}
-              <span className='font-semibold text-primary'>
-                {PRICING_TEXT}
-              </span>
-            </p>
-          ) : (
+          {!design || quotes.length === 0 ? null : (
             <div className='space-y-3 text-sm'>
               <div className='flex items-center justify-between gap-3'>
                 <p className='font-semibold text-foreground'>
@@ -479,7 +525,7 @@ export function PrintQuoteCalculator() {
                         <p className='font-bold text-primary whitespace-nowrap'>
                           ≈{' '}
                           {formatVnd(
-                            orderQuote(q.grams, q.hours, quantity, accessories).final
+                            orderQuote(q.grams, q.hours, quantity).final
                           )}
                         </p>
                       </div>
@@ -487,7 +533,6 @@ export function PrintQuoteCalculator() {
                         grams={q.grams}
                         hours={q.hours}
                         quantity={quantity}
-                        accessories={accessories}
                       />
                     </li>
                   )
@@ -502,11 +547,7 @@ export function PrintQuoteCalculator() {
                 {converted.length > 0 &&
                   `Đã quy đổi ${converted.join(', ')} sang PETG. `}
                 Có thể phát sinh chi phí hậu kỳ nếu bạn cần. Phí ship tính
-                riêng theo kiện thực tế.{' '}
-                <span className='font-semibold text-primary'>
-                  {PRICING_TEXT}
-                </span>{' '}
-                Đặt nhiều sản phẩm thì tính theo tổng số nhựa của cả đơn.
+                riêng theo kiện thực tế. Đặt nhiều sản phẩm thì tính theo tổng số nhựa của cả đơn.
               </p>
               <p className='text-sm font-medium text-foreground'>
                 Hãy nhắn tin trực tiếp cho shop để nhận báo giá và ưu đãi thêm
@@ -516,6 +557,8 @@ export function PrintQuoteCalculator() {
           )}
         </>
       )}
+
+      <PriceSummary />
     </div>
   )
 }
