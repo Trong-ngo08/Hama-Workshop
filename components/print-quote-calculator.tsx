@@ -25,8 +25,6 @@ import {
   Calculator,
   Info,
   Loader2,
-  Minus,
-  Plus,
   RotateCcw,
   Star
 } from 'lucide-react'
@@ -89,11 +87,16 @@ function PriceSummary() {
   const tiers = [...GRAM_PRICE_TIERS].reverse()
 
   return (
-    <div className='flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/60 px-3 py-2'>
-      <p className='text-sm text-foreground'>
-        Giá in chỉ từ{' '}
-        <b className='text-primary'>{formatVnd(LOWEST_GRAM_PRICE)}/g</b> nhựa
-      </p>
+    <div className='flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-lg bg-muted/60 px-3 py-2'>
+      <div>
+        <p className='text-sm text-foreground'>
+          Giá in chỉ từ{' '}
+          <b className='text-primary'>{formatVnd(LOWEST_GRAM_PRICE)}/g</b> nhựa
+        </p>
+        <p className='text-xs text-muted-foreground'>
+          Phí ship tính riêng theo kiện thực tế.
+        </p>
+      </div>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           className={buttonVariants({
@@ -147,13 +150,11 @@ function PriceSummary() {
               Giá = số gam nhựa × giá nhựa + số giờ in ×{' '}
               {formatVnd(PRICE_PER_HOUR)}, làm tròn đến 1.000đ.
             </li>
-            <li>Một giá nhựa cho toàn bộ số gram, theo tổng nhựa cả đơn.</li>
-            <li>Nhựa PETG. Nhận đơn theo yêu cầu từ {formatVnd(MIN_ORDER)}.</li>
+            <li>Nhựa PETG.</li>
             <li>
               Đơn từ {formatKg(DEPOSIT.fromGrams)} nhựa chỉ cần cọc{' '}
               {DEPOSIT.percent}%.
             </li>
-            <li>Phí ship tính riêng theo kiện thực tế.</li>
           </ul>
         </PopoverContent>
       </Popover>
@@ -290,6 +291,18 @@ export function PrintQuoteCalculator() {
   // Copies of the same print in one order; at least 1.
   const quantity = Math.max(1, Math.floor(toNumber(quantityInput)))
   const setQuantity = (n: number) => setQuantityInput(String(Math.max(1, n)))
+  // Small quantity box, shown next to the link field or the weight and time.
+  const quantityBox = (
+    <Input
+      id='print-quantity'
+      inputMode='numeric'
+      title='Số chiếc in của cùng một mẫu'
+      value={quantityInput}
+      onChange={(e) => setQuantityInput(e.target.value.replace(/\D/g, ''))}
+      onBlur={() => setQuantity(quantity)}
+      className='bg-background text-center'
+    />
+  )
   const manualQuote =
     manualGrams > 0 || manualHours > 0
       ? orderQuote(manualGrams, manualHours, quantity)
@@ -342,52 +355,9 @@ export function PrintQuoteCalculator() {
         ))}
       </div>
 
-      <div className='flex items-center justify-between gap-3'>
-        <label
-          htmlFor='print-quantity'
-          className='text-sm font-medium text-foreground'
-        >
-          Số lượng in
-          <span className='block text-xs font-normal text-muted-foreground'>
-            Số chiếc in của cùng một mẫu
-          </span>
-        </label>
-        <div className='flex items-center gap-1'>
-          <Button
-            type='button'
-            variant='outline'
-            size='icon'
-            onClick={() => setQuantity(quantity - 1)}
-            disabled={quantity <= 1}
-            aria-label='Bớt 1 chiếc'
-          >
-            <Minus className='w-4 h-4' />
-          </Button>
-          <Input
-            id='print-quantity'
-            inputMode='numeric'
-            value={quantityInput}
-            onChange={(e) =>
-              setQuantityInput(e.target.value.replace(/\D/g, ''))
-            }
-            onBlur={() => setQuantity(quantity)}
-            className='w-16 bg-background text-center'
-          />
-          <Button
-            type='button'
-            variant='outline'
-            size='icon'
-            onClick={() => setQuantity(quantity + 1)}
-            aria-label='Thêm 1 chiếc'
-          >
-            <Plus className='w-4 h-4' />
-          </Button>
-        </div>
-      </div>
-
       {mode === 'manual' ? (
         <div className='space-y-3'>
-          <div className='grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-2'>
+          <div className='grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] gap-2'>
             <label className='space-y-1 text-xs text-muted-foreground'>
               <span>Nhựa (g)</span>
               <Input
@@ -417,6 +387,10 @@ export function PrintQuoteCalculator() {
                 placeholder='VD: 30'
                 className='bg-background'
               />
+            </label>
+            <label className='space-y-1 text-xs text-muted-foreground'>
+              <span>Số lượng</span>
+              {quantityBox}
             </label>
           </div>
           {manualQuote ? (
@@ -457,6 +431,10 @@ export function PrintQuoteCalculator() {
               placeholder='https://makerworld.com/vi/models/...'
               className='bg-background'
             />
+            <label className='flex shrink-0 items-center gap-1 text-xs text-muted-foreground'>
+              <span>SL</span>
+              <span className='w-12'>{quantityBox}</span>
+            </label>
             <Button type='submit' disabled={loading || !link.trim()}>
               {loading ? (
                 <Loader2 className='w-4 h-4 animate-spin' />
@@ -546,8 +524,7 @@ export function PrintQuoteCalculator() {
                 </span>{' '}
                 {converted.length > 0 &&
                   `Đã quy đổi ${converted.join(', ')} sang PETG. `}
-                Có thể phát sinh chi phí hậu kỳ nếu bạn cần. Phí ship tính
-                riêng theo kiện thực tế. Đặt nhiều sản phẩm thì tính theo tổng số nhựa của cả đơn.
+                Có thể phát sinh chi phí hậu kỳ nếu bạn cần. Đặt nhiều sản phẩm thì tính theo tổng số nhựa của cả đơn.
               </p>
               <p className='text-sm font-medium text-foreground'>
                 Hãy nhắn tin trực tiếp cho shop để nhận báo giá và ưu đãi thêm
