@@ -4,14 +4,12 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
   MIN_ORDER,
-  PRICE_PER_GRAM,
   PRICE_PER_HOUR,
-  VOLUME_DISCOUNTS,
   DEPOSIT,
+  GRAM_PRICE_TEXT,
   convertToPetg,
   formatDuration,
   formatKg,
-  volumeDiscount,
   formatNumber,
   formatVnd,
   petgTimeFactor,
@@ -57,37 +55,35 @@ function quoteInstance(inst: MakerWorldInstance) {
   }
 }
 
-/** "Giảm 15% cho đơn từ 1 kg nhựa, 20% từ 3 kg, 25% từ 5 kg, 30% từ 10 kg. Đơn từ 1 kg chỉ cần cọc 30%." */
-const VOLUME_DISCOUNT_TEXT = `Giảm ${[...VOLUME_DISCOUNTS]
-  .reverse()
-  .map(
-    (t, i) =>
-      `${t.percent}% ${i === 0 ? 'cho đơn từ' : 'từ'} ${formatKg(t.fromGrams)}${i === 0 ? ' nhựa' : ''}`
-  )
-  .join(
-    ', '
-  )}. Đơn từ ${formatKg(DEPOSIT.fromGrams)} chỉ cần cọc ${DEPOSIT.percent}%.`
+/** Tier prices and deposit, as one line under the calculator. */
+const PRICING_TEXT = `Giá nhựa theo tổng số nhựa của cả đơn: ${GRAM_PRICE_TEXT}. Đơn từ ${formatKg(DEPOSIT.fromGrams)} chỉ cần cọc ${DEPOSIT.percent}%.`
 
 /**
- * Price of an order of `quantity` copies of one print. The volume discount
- * and deposit follow the plastic of the whole order, not of one copy.
+ * Price of an order of `quantity` copies of one print plus accessories. The
+ * plastic price tier and deposit follow the plastic of the whole order.
  */
-function orderQuote(grams: number, hours: number, quantity: number) {
-  return quote(grams * quantity, hours * quantity)
+function orderQuote(
+  grams: number,
+  hours: number,
+  quantity: number,
+  accessories = 0
+) {
+  return quote(grams * quantity, hours * quantity, accessories)
 }
 
-/** Material, machine time, discount and total for `quantity` copies of one print. */
+/** Plastic, machine time, accessories, total and deposit for `quantity` copies of one print. */
 function QuoteBreakdown({
   grams,
   hours,
-  quantity
+  quantity,
+  accessories
 }: {
   grams: number
   hours: number
   quantity: number
+  accessories: number
 }) {
-  const totalGrams = grams * quantity
-  const price = orderQuote(grams, hours, quantity)
+  const price = orderQuote(grams, hours, quantity, accessories)
   const unit = quote(grams, hours)
   const times = quantity > 1 ? `${quantity} × ` : ''
   return (
@@ -96,7 +92,7 @@ function QuoteBreakdown({
         <div className='flex justify-between gap-3'>
           <dt>
             Nhựa: {times}
-            {formatNumber(grams)} g × {formatVnd(PRICE_PER_GRAM)}
+            {formatNumber(grams)} g × {formatVnd(price.pricePerGram)}
           </dt>
           <dd className='whitespace-nowrap'>{formatVnd(price.materialCost)}</dd>
         </div>
@@ -108,13 +104,12 @@ function QuoteBreakdown({
           </dt>
           <dd className='whitespace-nowrap'>{formatVnd(price.timeCost)}</dd>
         </div>
-        {price.discountPercent > 0 && (
-          <div className='flex justify-between gap-3 text-primary'>
-            <dt>
-              Giảm {price.discountPercent}% (đơn từ{' '}
-              {formatKg(volumeDiscount(totalGrams)!.fromGrams)} nhựa)
-            </dt>
-            <dd className='whitespace-nowrap'>−{formatVnd(price.discount)}</dd>
+        {price.accessories > 0 && (
+          <div className='flex justify-between gap-3'>
+            <dt>Phụ kiện</dt>
+            <dd className='whitespace-nowrap'>
+              {formatVnd(price.accessories)}
+            </dd>
           </div>
         )}
         <div className='flex justify-between gap-3 border-t border-border pt-0.5 font-semibold text-foreground'>
@@ -130,12 +125,11 @@ function QuoteBreakdown({
           </div>
         )}
       </dl>
-      {totalGrams >= DEPOSIT.fromGrams && (
+      {price.deposit > 0 && (
         <p className='rounded-lg bg-primary/10 px-2 py-1.5 text-xs text-foreground'>
           Đơn từ {formatKg(DEPOSIT.fromGrams)} nhựa chỉ cần cọc trước{' '}
           <b>
-            {DEPOSIT.percent}% (
-            {formatVnd((price.final * DEPOSIT.percent) / 100)})
+            {DEPOSIT.percent}% ({formatVnd(price.deposit)})
           </b>
           , phần còn lại thanh toán khi nhận hàng.
         </p>
@@ -162,6 +156,7 @@ export function PrintQuoteCalculator() {
   const [printHours, setPrintHours] = useState('')
   const [printMinutes, setPrintMinutes] = useState('')
   const [quantityInput, setQuantityInput] = useState('1')
+  const [accessoriesInput, setAccessoriesInput] = useState('')
 
   const handleLink = async () => {
     if (!link.trim()) return
@@ -208,9 +203,11 @@ export function PrintQuoteCalculator() {
   // Copies of the same print in one order; at least 1.
   const quantity = Math.max(1, Math.floor(toNumber(quantityInput)))
   const setQuantity = (n: number) => setQuantityInput(String(Math.max(1, n)))
+  // Accessories for the whole order, in đồng; typed with or without dots.
+  const accessories = Number(accessoriesInput.replace(/\D/g, '')) || 0
   const manualQuote =
     manualGrams > 0 || manualHours > 0
-      ? orderQuote(manualGrams, manualHours, quantity)
+      ? orderQuote(manualGrams, manualHours, quantity, accessories)
       : null
 
   return (
@@ -303,6 +300,26 @@ export function PrintQuoteCalculator() {
         </div>
       </div>
 
+      <div className='flex items-center justify-between gap-3'>
+        <label
+          htmlFor='print-accessories'
+          className='text-sm font-medium text-foreground'
+        >
+          Phụ kiện (đ)
+          <span className='block text-xs font-normal text-muted-foreground'>
+            Dây móc, clicker… cho cả đơn, không có thì để trống
+          </span>
+        </label>
+        <Input
+          id='print-accessories'
+          inputMode='numeric'
+          value={accessories ? accessories.toLocaleString('vi-VN') : ''}
+          onChange={(e) => setAccessoriesInput(e.target.value)}
+          placeholder='0'
+          className='w-32 bg-background text-right'
+        />
+      </div>
+
       {mode === 'manual' ? (
         <div className='space-y-3'>
           <div className='grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-2'>
@@ -351,6 +368,7 @@ export function PrintQuoteCalculator() {
                 grams={manualGrams}
                 hours={manualHours}
                 quantity={quantity}
+                accessories={accessories}
               />
             </div>
           ) : null}
@@ -361,7 +379,7 @@ export function PrintQuoteCalculator() {
               Nhận đơn theo yêu cầu từ {formatVnd(MIN_ORDER)}.
             </span>{' '}
             <span className='font-semibold text-primary'>
-              {VOLUME_DISCOUNT_TEXT}
+              {PRICING_TEXT}
             </span>
           </p>
         </div>
@@ -398,13 +416,14 @@ export function PrintQuoteCalculator() {
 
           {!design || quotes.length === 0 ? (
             <p className='text-xs text-muted-foreground leading-relaxed'>
-              Giá = số gam nhựa × {formatVnd(PRICE_PER_GRAM)} + số giờ in ×{' '}
-              {formatVnd(PRICE_PER_HOUR)}. Giá nhựa PETG.{' '}
+              Giá = số gam nhựa × giá nhựa + số giờ in ×{' '}
+              {formatVnd(PRICE_PER_HOUR)} + phụ kiện, làm tròn đến 1.000đ. Nhựa
+              PETG, phí ship tính riêng.{' '}
               <span className='font-semibold text-foreground'>
                 Nhận đơn theo yêu cầu từ {formatVnd(MIN_ORDER)}.
               </span>{' '}
               <span className='font-semibold text-primary'>
-                {VOLUME_DISCOUNT_TEXT}
+                {PRICING_TEXT}
               </span>
             </p>
           ) : (
@@ -460,7 +479,7 @@ export function PrintQuoteCalculator() {
                         <p className='font-bold text-primary whitespace-nowrap'>
                           ≈{' '}
                           {formatVnd(
-                            orderQuote(q.grams, q.hours, quantity).final
+                            orderQuote(q.grams, q.hours, quantity, accessories).final
                           )}
                         </p>
                       </div>
@@ -468,6 +487,7 @@ export function PrintQuoteCalculator() {
                         grams={q.grams}
                         hours={q.hours}
                         quantity={quantity}
+                        accessories={accessories}
                       />
                     </li>
                   )
@@ -481,10 +501,10 @@ export function PrintQuoteCalculator() {
                 </span>{' '}
                 {converted.length > 0 &&
                   `Đã quy đổi ${converted.join(', ')} sang PETG. `}
-                Có thể phát sinh chi phí hậu kỳ, vận chuyển, phụ kiện lắp thêm
-                nếu bạn cần.{' '}
+                Có thể phát sinh chi phí hậu kỳ nếu bạn cần. Phí ship tính
+                riêng theo kiện thực tế.{' '}
                 <span className='font-semibold text-primary'>
-                  {VOLUME_DISCOUNT_TEXT}
+                  {PRICING_TEXT}
                 </span>{' '}
                 Đặt nhiều sản phẩm thì tính theo tổng số nhựa của cả đơn.
               </p>

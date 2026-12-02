@@ -10,7 +10,8 @@ import {
   MIN_ORDER,
   PRICE_PER_GRAM,
   PRICE_PER_HOUR,
-  VOLUME_DISCOUNTS,
+  GRAM_PRICE_TIERS,
+  GRAM_PRICE_TEXT,
   DEPOSIT
 } from '@/lib/print-quote'
 import {
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
   title: {
     absolute: 'In 3D Nha Trang, Khánh Hòa theo yêu cầu – Bảng giá | HMWorkshop'
   },
-  description: `Dịch vụ in 3D theo yêu cầu tại Nha Trang, Khánh Hòa bằng nhựa PETG. Giá ${formatVnd(PRICE_PER_GRAM)}/gam + ${formatVnd(PRICE_PER_HOUR)}/giờ in, dán link MakerWorld xem giá ngay, giao toàn quốc.`,
+  description: `Dịch vụ in 3D theo yêu cầu tại Nha Trang, Khánh Hòa bằng nhựa PETG. Giá nhựa từ ${formatVnd(GRAM_PRICE_TIERS[0].price)}/gam, giờ máy ${formatVnd(PRICE_PER_HOUR)}/giờ, dán link MakerWorld xem giá ngay, giao toàn quốc.`,
   alternates: { canonical: '/in-theo-yeu-cau' },
   openGraph: {
     type: 'website',
@@ -48,14 +49,7 @@ const FAQS = [
   },
   {
     q: 'Giá in 3D theo yêu cầu được tính thế nào?',
-    a: `Giá = số gam nhựa × ${formatVnd(PRICE_PER_GRAM)} + số giờ in × ${formatVnd(PRICE_PER_HOUR)}. Dán link mẫu MakerWorld vào bảng tính giá ở trên là thấy giá ngay. Shop nhận đơn in theo yêu cầu từ ${formatVnd(MIN_ORDER)}. Đơn lớn được giảm giá: ${[
-      ...VOLUME_DISCOUNTS
-    ]
-      .reverse()
-      .map((t) => `giảm ${t.percent}% cho đơn từ ${formatKg(t.fromGrams)} nhựa`)
-      .join(
-        ', '
-      )}. Đơn từ ${formatKg(DEPOSIT.fromGrams)} nhựa chỉ cần cọc ${DEPOSIT.percent}%.`
+    a: `Giá = số gam nhựa × giá nhựa + số giờ in × ${formatVnd(PRICE_PER_HOUR)} + phụ kiện (nếu có), làm tròn đến 1.000đ. Giá nhựa tính theo tổng số nhựa của cả đơn: ${GRAM_PRICE_TEXT}. Dán link mẫu MakerWorld vào bảng tính giá ở trên là thấy giá ngay. Shop nhận đơn in theo yêu cầu từ ${formatVnd(MIN_ORDER)}. Đơn từ ${formatKg(DEPOSIT.fromGrams)} nhựa chỉ cần cọc ${DEPOSIT.percent}%. Phí ship tính riêng.`
   },
   {
     q: 'Ở Cam Ranh, Ninh Hòa hay nơi khác trong Khánh Hòa có đặt in 3D được không?',
@@ -102,7 +96,7 @@ const serviceJsonLd = {
   '@id': `${PAGE_URL}#service`,
   name: 'In 3D theo yêu cầu tại Nha Trang, Khánh Hòa',
   serviceType: 'In 3D theo yêu cầu',
-  description: `In 3D theo mẫu khách chọn bằng nhựa PETG tại xưởng ở ${BUSINESS.addressText}. Giá ${formatVnd(PRICE_PER_GRAM)}/gam nhựa + ${formatVnd(PRICE_PER_HOUR)}/giờ in.`,
+  description: `In 3D theo mẫu khách chọn bằng nhựa PETG tại xưởng ở ${BUSINESS.addressText}. Giá nhựa từ ${formatVnd(GRAM_PRICE_TIERS[0].price)}/gam theo tổng số nhựa của đơn, giờ máy ${formatVnd(PRICE_PER_HOUR)}/giờ.`,
   url: PAGE_URL,
   provider: { '@id': `${SITE_URL}/#business` },
   areaServed: [
@@ -200,44 +194,46 @@ export default function CustomPrintGuidePage() {
                 <PrintQuoteCalculator />
                 <div className='rounded-xl border border-border bg-muted/40 p-4 text-sm space-y-1'>
                   <p className='font-semibold text-foreground'>
-                    Giá in được tính gồm 2 phần:
+                    Giá in được tính gồm 3 phần:
                   </p>
                   <ul className='list-disc pl-5 text-muted-foreground space-y-1'>
                     <li>
-                      Tiền nhựa:{' '}
-                      <b className='text-foreground'>
-                        {formatVnd(PRICE_PER_GRAM)}/gam
-                      </b>{' '}
-                      nhựa PETG mà mẫu sử dụng.
+                      Tiền nhựa: số gam nhựa PETG × giá nhựa theo bảng bên
+                      dưới.
                     </li>
                     <li>
                       Tiền máy in:{' '}
                       <b className='text-foreground'>
                         {formatVnd(PRICE_PER_HOUR)}/giờ
                       </b>{' '}
-                      in.
+                      in, không đổi theo số lượng.
                     </li>
+                    <li>Phụ kiện (dây móc, clicker…) nếu có.</li>
                   </ul>
                   <p className='text-muted-foreground'>
-                    Ví dụ: mẫu dùng 100 g nhựa, in 5 giờ = 100 ×{' '}
-                    {formatVnd(PRICE_PER_GRAM)} + 5 ×{' '}
+                    Tổng làm tròn đến 1.000đ. Ví dụ: mẫu dùng 100 g nhựa, in 5
+                    giờ = 100 × {formatVnd(PRICE_PER_GRAM)} + 5 ×{' '}
                     {formatVnd(PRICE_PER_HOUR)} ={' '}
                     {formatVnd(100 * PRICE_PER_GRAM + 5 * PRICE_PER_HOUR)}.
                   </p>
                   <p className='font-semibold text-foreground pt-2'>
-                    Giảm giá cho đơn lớn:
+                    Giá nhựa theo tổng số nhựa của đơn:
                   </p>
                   <ul className='list-disc pl-5 text-muted-foreground space-y-1'>
-                    {[...VOLUME_DISCOUNTS].reverse().map((t) => (
+                    {[...GRAM_PRICE_TIERS].reverse().map((t, i, all) => (
                       <li key={t.fromGrams}>
-                        Đơn từ {formatKg(t.fromGrams)} nhựa:{' '}
-                        <b className='text-primary'>giảm {t.percent}%</b>
+                        {t.fromGrams === 0
+                          ? `Dưới ${formatKg(all[1].fromGrams)}`
+                          : `Từ ${formatKg(t.fromGrams)}`}{' '}
+                        nhựa:{' '}
+                        <b className='text-primary'>{formatVnd(t.price)}/gam</b>
                       </li>
                     ))}
                   </ul>
                   <p className='text-muted-foreground'>
-                    Tính theo tổng số nhựa của cả đơn, kể cả khi bạn đặt nhiều
-                    mẫu hoặc nhiều sản phẩm.
+                    Một giá nhựa áp cho toàn bộ số gram của đơn, tính theo tổng
+                    số nhựa của cả đơn kể cả khi bạn đặt nhiều mẫu hoặc nhiều
+                    sản phẩm.
                   </p>
                 </div>
               </div>
@@ -330,9 +326,8 @@ export default function CustomPrintGuidePage() {
               <div className='rounded-xl border border-border bg-card p-4 space-y-1'>
                 <h3 className='font-semibold'>Giá minh bạch</h3>
                 <p className='text-sm text-muted-foreground'>
-                  {formatVnd(PRICE_PER_GRAM)}/gam nhựa +{' '}
-                  {formatVnd(PRICE_PER_HOUR)}
-                  /giờ in. Dán link là thấy giá, không phải chờ báo giá.
+                  Nhựa từ {formatVnd(GRAM_PRICE_TIERS[0].price)}/gam theo số
+                  lượng, máy in {formatVnd(PRICE_PER_HOUR)}/giờ. Dán link là thấy giá, không phải chờ báo giá.
                 </p>
               </div>
               <div className='rounded-xl border border-border bg-card p-4 space-y-1'>

@@ -3,8 +3,22 @@
  * slicer data for other filaments is converted to PETG before pricing.
  */
 
-export const PRICE_PER_GRAM = 800
-export const PRICE_PER_HOUR = 8000
+/**
+ * Plastic price per gram, set by the plastic of the whole order: one price
+ * applies to every gram. Highest tier first.
+ */
+export const GRAM_PRICE_TIERS = [
+  { fromGrams: 10000, price: 500 },
+  { fromGrams: 5000, price: 600 },
+  { fromGrams: 3000, price: 700 },
+  { fromGrams: 1000, price: 800 },
+  { fromGrams: 0, price: 1000 }
+] as const
+
+/** Plastic price per gram for orders under the first tier. */
+export const PRICE_PER_GRAM = 1000
+/** Machine time, the same at any order size. */
+export const PRICE_PER_HOUR = 12000
 /** Smallest custom print order the shop accepts. */
 export const MIN_ORDER = 100000
 
@@ -78,48 +92,41 @@ export function petgTimeFactor(filaments: FilamentUsage[]): number {
   )
 }
 
-/** Volume discounts on large orders, by PETG weight. Highest tier first. */
-export const VOLUME_DISCOUNTS = [
-  { fromGrams: 10000, percent: 30 },
-  { fromGrams: 5000, percent: 25 },
-  { fromGrams: 3000, percent: 20 },
-  { fromGrams: 1000, percent: 15 }
-] as const
-
 /** Orders from this weight pay a deposit instead of the full price up front. */
-export const DEPOSIT = { fromGrams: 1000, percent: 30 } as const
+export const DEPOSIT = { fromGrams: 1000, percent: 15 } as const
 
-/** Volume discount tier for an order using this many grams of PETG, if any. */
-export function volumeDiscount(grams: number) {
-  return VOLUME_DISCOUNTS.find((t) => grams >= t.fromGrams)
-}
-
-/** Discount percent for an order using this many grams of PETG (0 if none). */
-export function volumeDiscountPercent(grams: number): number {
-  return volumeDiscount(grams)?.percent ?? 0
+/** Price per gram for an order using this many grams of PETG in total. */
+export function gramPrice(grams: number): number {
+  return (GRAM_PRICE_TIERS.find((t) => grams >= t.fromGrams) ?? GRAM_PRICE_TIERS[GRAM_PRICE_TIERS.length - 1]).price
 }
 
 /** "1 kg", "5 kg" — tier thresholds as customers read them. */
 export const formatKg = (grams: number) => `${formatNumber(grams / 1000)} kg`
 
-export function quote(grams: number, hours: number) {
-  const materialCost = grams * PRICE_PER_GRAM
+/**
+ * Price of an order: plastic at the tier price of the order's total grams,
+ * machine time, and accessories (keychain cords, clicker parts…), rounded to
+ * the nearest 1.000đ. Shipping is charged separately.
+ */
+export function quote(grams: number, hours: number, accessories = 0) {
+  const pricePerGram = gramPrice(grams)
+  const materialCost = grams * pricePerGram
   const timeCost = hours * PRICE_PER_HOUR
-  const subtotal = materialCost + timeCost
-  const discountPercent = volumeDiscountPercent(grams)
-  const discount = (subtotal * discountPercent) / 100
-  const total = subtotal - discount
-  const final = Math.ceil(total / 1000) * 1000
+  const subtotal = materialCost + timeCost + accessories
+  const final = Math.round(subtotal / 1000) * 1000
+  const deposit =
+    grams >= DEPOSIT.fromGrams ? (final * DEPOSIT.percent) / 100 : 0
   const belowMinimum = final < MIN_ORDER
   return {
+    pricePerGram,
     materialCost,
     timeCost,
+    accessories,
     subtotal,
-    discountPercent,
-    discount,
-    total,
-    /** Price of one print after any volume discount, rounded up to 1.000đ; never raised to the minimum. */
+    /** Order total rounded to the nearest 1.000đ; never raised to the minimum. */
     final,
+    /** Deposit due up front; 0 when the order is below the deposit tier. */
+    deposit,
     belowMinimum,
     /** Fewest copies of this print that reach the minimum order. */
     minQuantity: belowMinimum ? Math.ceil(MIN_ORDER / Math.max(final, 1000)) : 1
@@ -139,3 +146,12 @@ export function formatDuration(hours: number): string {
   if (h === 0) return `${m} phút`
   return m === 0 ? `${h} giờ` : `${h} giờ ${m} phút`
 }
+
+/** "1.000đ/g dưới 1 kg, 800đ/g từ 1 kg, …, 500đ/g từ 10 kg" */
+export const GRAM_PRICE_TEXT = [...GRAM_PRICE_TIERS]
+  .reverse()
+  .map(
+    (t, i, all) =>
+      `${formatVnd(t.price)}/g ${t.fromGrams === 0 ? `dưới ${formatKg(all[1].fromGrams)}` : `từ ${formatKg(t.fromGrams)}`}`
+  )
+  .join(', ')
