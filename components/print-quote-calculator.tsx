@@ -94,7 +94,7 @@ function PriceSummary() {
           <b className='text-primary'>{formatVnd(LOWEST_GRAM_PRICE)}/g</b> nhựa
         </p>
         <p className='text-xs text-muted-foreground'>
-          Phí ship tính riêng theo kiện thực tế.
+          Chưa bao gồm phí ship.
         </p>
       </div>
       <Popover open={open} onOpenChange={setOpen}>
