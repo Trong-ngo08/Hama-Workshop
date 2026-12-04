@@ -147,8 +147,7 @@ function PriceSummary() {
           </table>
           <ul className='list-disc space-y-0.5 pl-4 text-muted-foreground'>
             <li>
-              Giá = số gam nhựa × giá nhựa + số giờ in ×{' '}
-              {formatVnd(PRICE_PER_HOUR)}, làm tròn đến 1.000đ.
+              Giá = tiền nhựa + tiền giờ in, làm tròn đến 1.000đ.
             </li>
             <li>Nhựa PETG.</li>
             <li>
