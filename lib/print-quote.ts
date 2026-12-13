@@ -18,7 +18,7 @@ export const GRAM_PRICE_TIERS = [
 /** Plastic price per gram for orders under the first tier. */
 export const PRICE_PER_GRAM = 1000
 /** Machine time, the same at any order size. */
-export const PRICE_PER_HOUR = 12000
+export const PRICE_PER_HOUR = 8000
 /** Smallest custom print order the shop accepts. */
 export const MIN_ORDER = 100000
 
