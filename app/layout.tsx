@@ -1,16 +1,24 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata } from 'next'
-import { Be_Vietnam_Pro, Space_Mono } from 'next/font/google'
+import { Be_Vietnam_Pro, Manrope, Space_Mono } from 'next/font/google'
 import type React from 'react'
 import { FloatingContact } from '@/components/floating-contact'
+import { LocaleProvider } from '@/components/locale-provider'
 import { SiteThemeProvider } from '@/components/site-theme-provider'
 import { Toaster } from '@/components/ui/sonner'
+import { getServerLocale } from '@/lib/i18n-server'
 import { SITE_URL, localBusinessJsonLd, websiteJsonLd } from '@/lib/site'
 import './globals.css'
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ['latin', 'vietnamese'],
   variable: '--font-be-vietnam',
+  weight: ['400', '500', '600', '700']
+})
+
+const manropeCyrillic = Manrope({
+  subsets: ['cyrillic'],
+  variable: '--font-cyrillic',
   weight: ['400', '500', '600', '700']
 })
 
@@ -89,15 +97,17 @@ export const metadata: Metadata = {
   }
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const locale = await getServerLocale()
+
   return (
     <html
-      lang='vi'
-      className={`${beVietnamPro.variable} ${spaceMono.variable}`}
+      lang={locale}
+      className={`${beVietnamPro.variable} ${manropeCyrillic.variable} ${spaceMono.variable}`}
       suppressHydrationWarning
     >
       <body className='font-sans antialiased'>
@@ -112,9 +122,11 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
         <SiteThemeProvider>
-          {children}
-          <FloatingContact />
-          <Toaster position='top-center' richColors />
+          <LocaleProvider initialLocale={locale}>
+            {children}
+            <FloatingContact />
+            <Toaster position='top-center' richColors />
+          </LocaleProvider>
         </SiteThemeProvider>
         <Analytics />
       </body>

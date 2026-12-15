@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from "react"
 import { createPortal } from "react-dom"
 import Image from "next/image"
 import { X, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react"
+import { useLocale } from "@/components/locale-provider"
 import type { FeedbackItem } from "@/types/feedback"
 
 interface FeedbackModalProps {
@@ -119,6 +120,7 @@ function Lightbox({
 }
 
 export function FeedbackModal({ item, onClose }: FeedbackModalProps) {
+  const { t } = useLocale()
   const images = useMemo(
     () => [...item.feedback_images].sort((a, b) => a.display_order - b.display_order),
     [item.feedback_images]
@@ -235,7 +237,9 @@ export function FeedbackModal({ item, onClose }: FeedbackModalProps) {
           <div>
             <p className="text-white font-bold">{item.customer_name}</p>
             {images.length > 0 && (
-              <p className="text-amber-800/60 text-sm mt-1">{images.length} hình ảnh</p>
+              <p className="text-amber-800/60 text-sm mt-1">
+                {images.length} {t.feedbacks.modalPhotosUnit}
+              </p>
             )}
           </div>
         </div>

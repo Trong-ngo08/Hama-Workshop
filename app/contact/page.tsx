@@ -3,6 +3,8 @@ import { Header } from '@/components/header'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { getDictionary } from '@/lib/i18n'
+import { getServerLocale } from '@/lib/i18n-server'
 import { Clock, Heart, Mail, MapPin, Phone } from 'lucide-react'
 import Image from 'next/image'
 import type { Metadata } from 'next'
@@ -15,7 +17,10 @@ export const metadata: Metadata = {
   alternates: { canonical: '/contact' }
 }
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const locale = await getServerLocale()
+  const c = getDictionary(locale).contact
+
   return (
     <div className='min-h-screen relative overflow-hidden bg-background'>
       <Header />
@@ -26,14 +31,11 @@ export default function ContactPage() {
           <div className='text-center space-y-4 mb-12'>
             <Badge className='bg-primary text-primary-foreground'>
               <Heart className='w-3 h-3 mr-1' />
-              Liên hệ với chúng tôi
+              {c.badge}
             </Badge>
-            <h1 className='text-3xl lg:text-4xl font-bold'>
-              Hãy kể cho chúng tôi nghe ý tưởng của bạn
-            </h1>
+            <h1 className='text-3xl lg:text-4xl font-bold'>{c.title}</h1>
             <p className='text-lg text-muted-foreground max-w-2xl mx-auto text-pretty'>
-              Chúng tôi luôn sẵn sàng lắng nghe và biến ý tưởng của bạn thành
-              những sản phẩm in 3D độc đáo
+              {c.subtitle}
             </p>
           </div>
 
@@ -42,11 +44,8 @@ export default function ContactPage() {
             {/* Contact Information */}
             <div className='space-y-6'>
               <div className='space-y-4 text-center'>
-                <h2 className='text-2xl font-bold'>Thông tin liên hệ</h2>
-                <p className='text-muted-foreground'>
-                  Liên hệ trực tiếp với chúng tôi qua các kênh sau để được tư
-                  vấn nhanh nhất:
-                </p>
+                <h2 className='text-2xl font-bold'>{c.infoTitle}</h2>
+                <p className='text-muted-foreground'>{c.infoSubtitle}</p>
               </div>
 
               <div className='grid md:grid-cols-2 gap-6'>
@@ -54,10 +53,9 @@ export default function ContactPage() {
                 <Card className='border-0 cute-shadow bg-gradient-to-br from-primary/5 via-secondary/5 to-accent/5'>
                   <CardContent className='p-6'>
                     <div className='space-y-4'>
-                      <h3 className='font-semibold'>Liên hệ nhanh</h3>
+                      <h3 className='font-semibold'>{c.quickTitle}</h3>
                       <p className='text-sm text-muted-foreground'>
-                        Bạn đã có ý tưởng cụ thể? Liên hệ ngay để được tư vấn và
-                        báo giá!
+                        {c.quickDesc}
                       </p>
                       <div className='grid grid-cols-2 gap-3'>
                         <Button
@@ -67,7 +65,7 @@ export default function ContactPage() {
                         >
                           <Link href='tel:0984702938'>
                             <Phone className='w-4 h-4 mr-2' />
-                            Gọi ngay
+                            {c.callNow}
                           </Link>
                         </Button>
                         <Button
@@ -135,8 +133,7 @@ export default function ContactPage() {
 
                       <div className='text-center'>
                         <p className='text-sm text-muted-foreground'>
-                          Xem quá trình in 3D · Mẫu in 3D mới nhất ·
-                          Tư vấn & báo giá trực tiếp
+                          {c.quickFootnote}
                         </p>
                       </div>
                     </div>
@@ -151,9 +148,9 @@ export default function ContactPage() {
                         <MapPin className='w-6 h-6 text-primary' />
                       </div>
                       <div className='space-y-1'>
-                        <h3 className='font-semibold'>Địa chỉ</h3>
+                        <h3 className='font-semibold'>{c.addressLabel}</h3>
                         <p className='text-muted-foreground'>
-                          Phước Đồng, Nam Nha Trang, Khánh Hòa
+                          {c.addressValue}
                         </p>
                       </div>
                     </div>
@@ -163,7 +160,7 @@ export default function ContactPage() {
                         <Phone className='w-6 h-6 text-secondary' />
                       </div>
                       <div className='space-y-1'>
-                        <h3 className='font-semibold'>Điện thoại</h3>
+                        <h3 className='font-semibold'>{c.phoneLabel}</h3>
                         <p className='text-muted-foreground'>0984702938</p>
                       </div>
                     </div>
@@ -173,7 +170,7 @@ export default function ContactPage() {
                         <Mail className='w-6 h-6 text-accent' />
                       </div>
                       <div className='space-y-1'>
-                        <h3 className='font-semibold'>Email</h3>
+                        <h3 className='font-semibold'>{c.emailLabel}</h3>
                         <p className='text-muted-foreground'>
                           ductn19970411@gmail.com
                         </p>
@@ -185,10 +182,10 @@ export default function ContactPage() {
                         <Clock className='w-6 h-6 text-primary' />
                       </div>
                       <div className='space-y-1'>
-                        <h3 className='font-semibold'>Giờ làm việc</h3>
+                        <h3 className='font-semibold'>{c.hoursLabel}</h3>
                         <div className='text-muted-foreground space-y-1'>
-                          <p>Thứ 2 - Thứ 6: 9:00 - 18:00</p>
-                          <p>Thứ 7 - Chủ nhật: 9:00 - 17:00</p>
+                          <p>{c.hoursWeekday}</p>
+                          <p>{c.hoursWeekend}</p>
                         </div>
                       </div>
                     </div>
@@ -201,60 +198,19 @@ export default function ContactPage() {
           {/* FAQ Section */}
           <section className='py-16'>
             <div className='text-center space-y-4 mb-12'>
-              <h2 className='text-2xl lg:text-3xl font-bold'>
-                Câu hỏi thường gặp
-              </h2>
-              <p className='text-muted-foreground'>
-                Một số câu hỏi khách hàng thường quan tâm
-              </p>
+              <h2 className='text-2xl lg:text-3xl font-bold'>{c.faqTitle}</h2>
+              <p className='text-muted-foreground'>{c.faqSubtitle}</p>
             </div>
 
             <div className='grid md:grid-cols-2 gap-6 max-w-4xl mx-auto'>
-              <Card className='border-0 cute-shadow'>
-                <CardContent className='p-6 space-y-3'>
-                  <h3 className='font-semibold'>
-                    Thời gian hoàn thành đơn hàng?
-                  </h3>
-                  <p className='text-sm text-muted-foreground'>
-                    Thời gian hoàn thành phụ thuộc vào độ phức tạp của sản phẩm,
-                    thường từ 3-14 ngày làm việc.
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card className='border-0 cute-shadow'>
-                <CardContent className='p-6 space-y-3'>
-                  <h3 className='font-semibold'>
-                    Có nhận đặt hàng theo yêu cầu không?
-                  </h3>
-                  <p className='text-sm text-muted-foreground'>
-                    Có! Chúng tôi nhận đặt hàng theo yêu cầu riêng. Hãy mô tả ý
-                    tưởng và chúng tôi sẽ báo giá cho bạn.
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card className='border-0 cute-shadow'>
-                <CardContent className='p-6 space-y-3'>
-                  <h3 className='font-semibold'>Phương thức thanh toán?</h3>
-                  <p className='text-sm text-muted-foreground'>
-                    Chúng tôi nhận thanh toán qua chuyển khoản ngân hàng, ví
-                    điện tử hoặc tiền mặt khi giao hàng.
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card className='border-0 cute-shadow'>
-                <CardContent className='p-6 space-y-3'>
-                  <h3 className='font-semibold'>
-                    Có giao hàng toàn quốc không?
-                  </h3>
-                  <p className='text-sm text-muted-foreground'>
-                    Có! Chúng tôi giao hàng toàn quốc qua các đơn vị vận chuyển
-                    uy tín với phí ship hợp lý.
-                  </p>
-                </CardContent>
-              </Card>
+              {c.faqs.map((faq) => (
+                <Card key={faq.q} className='border-0 cute-shadow'>
+                  <CardContent className='p-6 space-y-3'>
+                    <h3 className='font-semibold'>{faq.q}</h3>
+                    <p className='text-sm text-muted-foreground'>{faq.a}</p>
+                  </CardContent>
+                </Card>
+              ))}
             </div>
           </section>
         </div>

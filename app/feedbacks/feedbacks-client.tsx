@@ -5,6 +5,7 @@ import Image from "next/image"
 import { AnimateIn } from "@/components/animate-in"
 import { FeedbackCard } from "@/components/feedbacks/feedback-card"
 import { FeedbackModal } from "@/components/feedbacks/feedback-modal"
+import { useLocale } from "@/components/locale-provider"
 import type { FeedbackItem } from "@/types/feedback"
 
 interface FeedbacksClientProps {
@@ -12,6 +13,8 @@ interface FeedbacksClientProps {
 }
 
 export default function FeedbacksClient({ feedbacks }: FeedbacksClientProps) {
+  const { t } = useLocale()
+  const fb = t.feedbacks
   const [selected, setSelected] = useState<FeedbackItem | null>(null)
 
   // Every customer photo, for the photo wall below the cards.
@@ -36,14 +39,14 @@ export default function FeedbacksClient({ feedbacks }: FeedbacksClientProps) {
           <AnimateIn className="flex items-end justify-between gap-4 mb-8">
             <div className="space-y-2">
               <h2 className="text-2xl lg:text-3xl font-bold text-foreground">
-                Ảnh thực tế từ khách
+                {fb.photoWallTitle}
               </h2>
               <p className="text-muted-foreground">
-                Hình ảnh và tin nhắn khách hàng gửi về sau khi nhận hàng.
+                {fb.photoWallSubtitle}
               </p>
             </div>
             <span className="hidden sm:inline text-sm text-muted-foreground shrink-0">
-              {photos.length} ảnh
+              {photos.length} {fb.photosUnit}
             </span>
           </AnimateIn>
 

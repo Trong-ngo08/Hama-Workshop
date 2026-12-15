@@ -1,6 +1,8 @@
 'use client'
 
 import { BrandLogo } from '@/components/brand-logo'
+import { LanguageToggle } from '@/components/language-toggle'
+import { useLocale } from '@/components/locale-provider'
 import { Button } from '@/components/ui/button'
 import { GACHA_ENABLED } from '@/lib/gacha'
 import { cn } from '@/lib/utils'
@@ -14,13 +16,14 @@ import { useState } from 'react'
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const pathname = usePathname()
+  const { t } = useLocale()
 
   const navigation = [
-    { name: 'Trang chủ', href: '/' },
-    { name: 'Sản phẩm', href: '/products' },
-    { name: 'Feedback', href: '/feedbacks' },
-    ...(GACHA_ENABLED ? [{ name: 'Quay gacha', href: '/gacha' }] : []),
-    { name: 'Liên hệ', href: '/contact' }
+    { name: t.header.home, href: '/' },
+    { name: t.header.products, href: '/products' },
+    { name: t.header.feedbacks, href: '/feedbacks' },
+    ...(GACHA_ENABLED ? [{ name: t.header.gacha, href: '/gacha' }] : []),
+    { name: t.header.contact, href: '/contact' }
   ]
 
   return (
@@ -60,7 +63,8 @@ export function Header() {
           </nav>
 
           {/* Contact Button */}
-          <div className='hidden md:flex shrink-0 items-center gap-3 lg:gap-4'>
+          <div className='hidden md:flex shrink-0 items-center gap-2.5 lg:gap-3'>
+            <LanguageToggle />
             <ThemeToggle />
             <Button
               asChild
@@ -69,7 +73,7 @@ export function Header() {
               <Link href='/in-theo-yeu-cau'>
                 {/* On hover the label gives way to the 3D printer icon; the label keeps the button's width. */}
                 <span className='transition-all duration-300 group-hover:opacity-0 group-hover:-translate-y-2'>
-                  In theo yêu cầu
+                  {t.header.customPrint}
                 </span>
                 <span className='absolute inset-0 flex items-center justify-center opacity-0 translate-y-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0'>
                   <Printer3dIcon className='size-6' />
@@ -78,8 +82,9 @@ export function Header() {
             </Button>
           </div>
 
-          {/* Mobile: theme switch + menu button */}
-          <div className='flex md:hidden items-center gap-2'>
+          {/* Mobile: language + theme switch + menu button */}
+          <div className='flex md:hidden items-center gap-1.5'>
+            <LanguageToggle />
             <ThemeToggle />
             <Button
               variant='ghost'
@@ -130,7 +135,7 @@ export function Header() {
                   onClick={() => setIsMenuOpen(false)}
                 >
                   <Printer3dIcon className='size-5' />
-                  In theo yêu cầu
+                  {t.header.customPrint}
                 </Link>
               </Button>
             </nav>

@@ -1,3 +1,6 @@
+'use client'
+
+import { useLocale } from '@/components/locale-provider'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { coverStyle, type CoverPosition } from '@/lib/cover-position'
@@ -37,6 +40,7 @@ export function ProductCard({
   index = 0,
   compact = false
 }: ProductCardProps) {
+  const { t } = useLocale()
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('vi-VN', {
       style: 'currency',
@@ -75,7 +79,7 @@ export function ProductCard({
           {secondImage && (
             <Image
               src={secondImage}
-              alt={`${product.name} — ảnh 2`}
+              alt={`${product.name} — ${t.products.secondImageAlt}`}
               width={320}
               height={400}
               sizes='(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw'
@@ -85,7 +89,7 @@ export function ProductCard({
           )}
           <div className='absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center'>
             <span className='bg-background text-foreground px-4 py-2 text-xs font-bold uppercase tracking-widest rounded-full translate-y-4 group-hover:translate-y-0 transition-transform duration-500'>
-              Xem chi tiết
+              {t.products.viewDetails}
             </span>
           </div>
         </div>
@@ -158,7 +162,7 @@ export function ProductCard({
 
           {!product.is_available && (
             <Badge variant='destructive' className='w-full justify-center'>
-              Hết hàng
+              {t.products.outOfStock}
             </Badge>
           )}
         </CardContent>

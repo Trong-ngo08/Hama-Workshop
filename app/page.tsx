@@ -7,6 +7,8 @@ import { PrintQuoteCalculator } from '@/components/print-quote-calculator'
 import { tiktokVideoId } from '@/lib/hero-content'
 import { ProductCard } from '@/components/product-card'
 import { Button } from '@/components/ui/button'
+import { getDictionary } from '@/lib/i18n'
+import { getServerLocale } from '@/lib/i18n-server'
 import { applyDiscountSetting } from '@/lib/pricing'
 import { withCoverPositions } from '@/lib/cover-position'
 import {
@@ -33,20 +35,12 @@ export const metadata: Metadata = {
   }
 }
 
-const MARQUEE_ITEMS = [
-  'IN 3D',
-  'NHA TRANG',
-  'CÁ NHÂN HÓA',
-  'ĐỘC BẢN',
-  'KHÔNG ĐẠI TRÀ',
-  'HMWorkshop',
-  'THIẾT KẾ RIÊNG',
-  'QUÀ TẶNG Ý NGHĨA',
-  'HOÀN THIỆN TỈ MỈ'
-]
-
 export default async function HomePage() {
-  const supabase = await createClient()
+  const [supabase, locale] = await Promise.all([
+    createClient(),
+    getServerLocale()
+  ])
+  const t = getDictionary(locale)
 
   const [
     { data: featuredProducts },
@@ -73,6 +67,10 @@ export default async function HomePage() {
     coverPositions
   )
   const videoId = tiktokVideoId(hero.videoUrl)
+  const heroTitleLine1 = locale === 'ru' ? t.home.heroTitleLine1 : hero.titleLine1
+  const heroTitleLine2 = locale === 'ru' ? t.home.heroTitleLine2 : hero.titleLine2
+  const heroDescription = locale === 'ru' ? t.home.heroDescription : hero.description
+  const heroPrimaryCta = locale === 'ru' ? t.home.heroPrimaryCta : hero.primaryCta
 
   return (
     <div className='min-h-screen'>
@@ -101,15 +99,15 @@ export default async function HomePage() {
                 <div className={`order-1 space-y-6 desk:space-y-8 ${videoId ? 'md:col-span-2' : ''}`}>
                   <p className='animate-fade-in-up inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary'>
                     <MapPin className='w-4 h-4' />
-                    Xưởng in 3D theo yêu cầu tại Nha Trang
+                    {t.home.locationBadge}
                   </p>
                   <h1 className='animate-fade-in-up delay-150 text-4xl md:text-5xl 2xl:text-6xl font-bold leading-tight text-foreground text-balance'>
-                    {hero.titleLine1}{' '}
-                    <span className='block text-primary'>{hero.titleLine2}</span>
+                    {heroTitleLine1}{' '}
+                    <span className='block text-primary'>{heroTitleLine2}</span>
                   </h1>
 
                   <p className='animate-fade-in-up delay-300 text-lg xl:text-xl text-muted-foreground leading-relaxed max-w-2xl'>
-                    {hero.description}
+                    {heroDescription}
                   </p>
 
                   <div className='animate-fade-in-up delay-400'>
@@ -120,7 +118,7 @@ export default async function HomePage() {
                     >
                       <Link href='/products'>
                         <Box className='w-4 h-4 mr-2' />
-                        {hero.primaryCta}
+                        {heroPrimaryCta}
                         <ArrowRight className='w-4 h-4 ml-2 transition-transform group-hover:translate-x-1' />
                       </Link>
                     </Button>
@@ -153,11 +151,10 @@ export default async function HomePage() {
             <AnimateIn className='flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6 mb-8'>
               <div className='space-y-3'>
                 <h2 className='text-3xl lg:text-4xl font-bold text-foreground'>
-                  Mẫu có sẵn
+                  {t.home.featuredHeading}
                 </h2>
                 <p className='text-muted-foreground max-w-xl'>
-                  Mỗi sản phẩm là một bản thiết kế riêng — có thể thay đổi màu
-                  sắc, kích thước và mang dấu ấn cá nhân.
+                  {t.home.featuredDesc}
                 </p>
               </div>
               <Button
@@ -166,7 +163,7 @@ export default async function HomePage() {
                 className='border-primary text-primary hover:bg-primary/10 bg-transparent shrink-0 group'
               >
                 <Link href='/products'>
-                  Xem tất cả
+                  {t.home.viewAll}
                   <ArrowRight className='w-4 h-4 ml-2 transition-transform group-hover:translate-x-1' />
                 </Link>
               </Button>
@@ -185,7 +182,7 @@ export default async function HomePage() {
         {/* ── Marquee banner ───────────────────────────────── */}
         <div className='border-y border-primary/20 bg-foreground dark:bg-[#2e2620] overflow-hidden py-4'>
           <div className='animate-marquee'>
-            {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => (
+            {[...t.home.marquee, ...t.home.marquee].map((item, i) => (
               <span key={i} className='inline-flex items-center gap-6 px-6'>
                 <span className='text-primary-foreground/90 dark:text-foreground/75 text-xs font-bold tracking-[0.25em] uppercase whitespace-nowrap'>
                   {item}

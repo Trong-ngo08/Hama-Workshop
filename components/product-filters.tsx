@@ -1,5 +1,6 @@
 'use client'
 
+import { useLocale } from '@/components/locale-provider'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -29,6 +30,7 @@ interface ProductFiltersProps {
 export function ProductFilters({ categories }: ProductFiltersProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const { t } = useLocale()
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
   const [searchValue, setSearchValue] = useState(searchParams.get('search') || '')
   const isFirstSearchRender = useRef(true)
@@ -118,7 +120,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
         <Search className='absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none' />
         <Input
           type='search'
-          placeholder='Tìm sản phẩm...'
+          placeholder={t.products.searchPlaceholder}
           value={searchValue}
           onChange={(e) => setSearchValue(e.target.value)}
           className='pl-9 text-sm'
@@ -128,7 +130,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
       <div>
         <div className='flex items-center justify-between mb-4'>
           <h3 className='text-xs font-bold uppercase tracking-widest text-foreground'>
-            Danh mục
+            {t.products.categoriesHeading}
           </h3>
           {(selectedCategories.length > 0 || searchValue) && (
             <Button
@@ -138,7 +140,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
               className='h-auto p-0 text-[10px] text-muted-foreground hover:text-primary'
             >
               <RotateCcw className='w-3 h-3 mr-1' />
-              Đặt lại
+              {t.products.resetFilters}
             </Button>
           )}
         </div>
@@ -191,7 +193,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
             >
               <div className='flex items-center gap-2'>
                 <Filter className='w-4 h-4' />
-                Bộ lọc
+                {t.products.filterBtn}
               </div>
               {selectedCategories.length > 0 && (
                 <span className='bg-primary text-primary-foreground text-[10px] w-5 h-5 rounded-full flex items-center justify-center'>
@@ -203,7 +205,7 @@ export function ProductFilters({ categories }: ProductFiltersProps) {
           <SheetContent side='left' className='w-80'>
             <SheetHeader className='text-left mb-8 border-b pb-4'>
               <SheetTitle className='uppercase font-mono tracking-tighter text-xl'>
-                Lọc sản phẩm
+                {t.products.filterSheetTitle}
               </SheetTitle>
             </SheetHeader>
             {filterContent}

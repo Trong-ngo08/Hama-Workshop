@@ -1,5 +1,6 @@
 'use client'
 
+import { useLocale } from '@/components/locale-provider'
 import { cn } from '@/lib/utils'
 import { Moon, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
@@ -8,6 +9,7 @@ import { useEffect, useState } from 'react'
 /** Sun/moon switch for light and dark theme. */
 export function ThemeToggle({ className }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme()
+  const { t } = useLocale()
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
 
@@ -19,8 +21,8 @@ export function ThemeToggle({ className }: { className?: string }) {
       type='button'
       role='switch'
       aria-checked={dark}
-      aria-label={dark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
-      title={dark ? 'Giao diện sáng' : 'Giao diện tối'}
+      aria-label={dark ? t.theme.toLight : t.theme.toDark}
+      title={dark ? t.theme.lightTitle : t.theme.darkTitle}
       onClick={() => setTheme(dark ? 'light' : 'dark')}
       className={cn(
         'relative inline-flex h-8 w-14 shrink-0 items-center rounded-full border border-border bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',

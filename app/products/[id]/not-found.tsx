@@ -2,10 +2,15 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { getDictionary } from "@/lib/i18n"
+import { getServerLocale } from "@/lib/i18n-server"
 import Link from "next/link"
 import { ArrowLeft, Search } from "lucide-react"
 
-export default function NotFound() {
+export default async function NotFound() {
+  const locale = await getServerLocale()
+  const pd = getDictionary(locale).productDetail
+
   return (
     <div className="min-h-screen">
       <Header />
@@ -20,21 +25,21 @@ export default function NotFound() {
                 </div>
 
                 <div className="space-y-2">
-                  <h1 className="text-2xl font-bold">Không tìm thấy sản phẩm</h1>
-                  <p className="text-muted-foreground">Sản phẩm bạn đang tìm kiếm không tồn tại hoặc đã bị xóa.</p>
+                  <h1 className="text-2xl font-bold">{pd.notFoundTitle}</h1>
+                  <p className="text-muted-foreground">{pd.notFoundDesc}</p>
                 </div>
 
                 <div className="flex flex-col gap-3">
                   <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-full">
                     <Link href="/products">
                       <Search className="w-4 h-4 mr-2" />
-                      Xem tất cả sản phẩm
+                      {pd.viewAllProducts}
                     </Link>
                   </Button>
                   <Button asChild variant="outline" className="rounded-full bg-transparent">
                     <Link href="/">
                       <ArrowLeft className="w-4 h-4 mr-2" />
-                      Về trang chủ
+                      {pd.backHome}
                     </Link>
                   </Button>
                 </div>

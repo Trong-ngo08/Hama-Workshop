@@ -80,8 +80,8 @@
 }
 
 @theme inline {
-  /* Updated font-sans to Be Vietnam Pro and adjusted radius */
-  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+  /* Updated font-sans to Be Vietnam Pro (+ Manrope Cyrillic fallback) and adjusted radius */
+  --font-sans: var(--font-be-vietnam), var(--font-cyrillic), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-space-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);

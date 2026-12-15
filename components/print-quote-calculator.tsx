@@ -1,15 +1,15 @@
 'use client'
 
+import { useLocale } from '@/components/locale-provider'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { formatDurationLocale, formatKgLocale } from '@/lib/i18n'
 import {
   MIN_ORDER,
   PRICE_PER_HOUR,
   DEPOSIT,
   GRAM_PRICE_TIERS,
   convertToPetg,
-  formatDuration,
-  formatKg,
   formatNumber,
   formatVnd,
   petgTimeFactor,
@@ -74,6 +74,8 @@ const LOWEST_GRAM_PRICE = GRAM_PRICE_TIERS[0].price
  * on hover, and on tap or keyboard focus for touch screens.
  */
 function PriceSummary() {
+  const { locale, t } = useLocale()
+  const c = t.calculator
   const [open, setOpen] = useState(false)
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   // A short delay lets the pointer cross the gap from the button to the table.
@@ -90,12 +92,13 @@ function PriceSummary() {
     <div className='flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-lg bg-muted/60 px-3 py-2'>
       <div>
         <p className='text-sm text-foreground'>
-          Giá in chỉ từ{' '}
-          <b className='text-primary'>{formatVnd(LOWEST_GRAM_PRICE)}/g</b> nhựa
+          {c.priceFromPrefix}{' '}
+          <b className='text-primary'>
+            {formatVnd(LOWEST_GRAM_PRICE)}/{c.perGramUnit}
+          </b>{' '}
+          {c.priceFromSuffix}
         </p>
-        <p className='text-xs text-muted-foreground'>
-          Chưa bao gồm phí ship.
-        </p>
+        <p className='text-xs text-muted-foreground'>{c.shippingExcluded}</p>
       </div>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
@@ -108,7 +111,7 @@ function PriceSummary() {
           onMouseLeave={hide}
         >
           <Info className='w-3.5 h-3.5' />
-          Chi tiết
+          {c.detailsBtn}
         </PopoverTrigger>
         <PopoverContent
           align='end'
@@ -116,43 +119,41 @@ function PriceSummary() {
           onMouseEnter={show}
           onMouseLeave={hide}
         >
-          <p className='text-sm font-bold text-foreground'>Bảng giá in 3D</p>
+          <p className='text-sm font-bold text-foreground'>{c.priceTableTitle}</p>
           <table className='w-full'>
             <thead>
               <tr className='border-b border-border text-left text-muted-foreground'>
-                <th className='pb-1 font-medium'>Tổng nhựa cả đơn</th>
-                <th className='pb-1 text-right font-medium'>Giá nhựa</th>
+                <th className='pb-1 font-medium'>{c.colTotalPlastic}</th>
+                <th className='pb-1 text-right font-medium'>{c.colPlasticPrice}</th>
               </tr>
             </thead>
             <tbody>
-              {tiers.map((t) => (
-                <tr key={t.fromGrams} className='border-b border-border/50'>
+              {tiers.map((tier) => (
+                <tr key={tier.fromGrams} className='border-b border-border/50'>
                   <td className='py-1'>
-                    {t.fromGrams === 0
-                      ? `Dưới ${formatKg(tiers[1].fromGrams)}`
-                      : `Từ ${formatKg(t.fromGrams)}`}
+                    {tier.fromGrams === 0
+                      ? `${c.underPrefix} ${formatKgLocale(tiers[1].fromGrams, locale)}`
+                      : `${c.fromPrefix} ${formatKgLocale(tier.fromGrams, locale)}`}
                   </td>
                   <td className='py-1 text-right font-semibold text-primary'>
-                    {formatVnd(t.price)}/g
+                    {formatVnd(tier.price)}/{c.perGramUnit}
                   </td>
                 </tr>
               ))}
               <tr>
-                <td className='pt-1'>Giờ máy in</td>
+                <td className='pt-1'>{c.machineHourLabel}</td>
                 <td className='pt-1 text-right font-semibold text-foreground'>
-                  {formatVnd(PRICE_PER_HOUR)}/giờ
+                  {formatVnd(PRICE_PER_HOUR)}/{c.perHourUnit}
                 </td>
               </tr>
             </tbody>
           </table>
           <ul className='list-disc space-y-0.5 pl-4 text-muted-foreground'>
+            <li>{c.formulaNote}</li>
+            <li>{c.petgNote}</li>
             <li>
-              Giá = tiền nhựa + tiền giờ in, làm tròn đến 1.000đ.
-            </li>
-            <li>Nhựa PETG.</li>
-            <li>
-              Đơn từ {formatKg(DEPOSIT.fromGrams)} nhựa chỉ cần cọc{' '}
-              {DEPOSIT.percent}%.
+              {c.depositRulePrefix} {formatKgLocale(DEPOSIT.fromGrams, locale)}{' '}
+              {c.depositRuleMid} {DEPOSIT.percent}%.
             </li>
           </ul>
         </PopoverContent>
@@ -179,6 +180,8 @@ function QuoteBreakdown({
   hours: number
   quantity: number
 }) {
+  const { locale, t } = useLocale()
+  const c = t.calculator
   const price = orderQuote(grams, hours, quantity)
   const unit = quote(grams, hours)
   const times = quantity > 1 ? `${quantity} × ` : ''
@@ -187,26 +190,29 @@ function QuoteBreakdown({
       <dl className='font-mono text-xs text-muted-foreground space-y-0.5'>
         <div className='flex justify-between gap-3'>
           <dt>
-            Nhựa: {times}
-            {formatNumber(grams)} g × {formatVnd(price.pricePerGram)}
+            {c.breakdownPlastic} {times}
+            {formatNumber(grams)} {c.perGramUnit} × {formatVnd(price.pricePerGram)}
           </dt>
           <dd className='whitespace-nowrap'>{formatVnd(price.materialCost)}</dd>
         </div>
         <div className='flex justify-between gap-3'>
           <dt>
-            In: {times}
-            {formatDuration(hours)} ({formatNumber(hours, 2)} giờ ×{' '}
-            {formatVnd(PRICE_PER_HOUR)})
+            {c.breakdownPrint} {times}
+            {formatDurationLocale(hours, locale)} ({formatNumber(hours, 2)}{' '}
+            {c.breakdownHoursUnit} × {formatVnd(PRICE_PER_HOUR)})
           </dt>
           <dd className='whitespace-nowrap'>{formatVnd(price.timeCost)}</dd>
         </div>
         <div className='flex justify-between gap-3 border-t border-border pt-0.5 font-semibold text-foreground'>
-          <dt>Tổng{quantity > 1 ? ` ${quantity} chiếc` : ''} (làm tròn)</dt>
+          <dt>
+            {c.breakdownTotal}
+            {quantity > 1 ? ` ${quantity} ${c.piecesUnit}` : ''} {c.breakdownRounded}
+          </dt>
           <dd className='whitespace-nowrap'>{formatVnd(price.final)}</dd>
         </div>
         {quantity > 1 && (
           <div className='flex justify-between gap-3'>
-            <dt>Mỗi chiếc khoảng</dt>
+            <dt>{c.breakdownEach}</dt>
             <dd className='whitespace-nowrap'>
               {formatVnd(price.final / quantity)}
             </dd>
@@ -215,18 +221,23 @@ function QuoteBreakdown({
       </dl>
       {price.deposit > 0 && (
         <p className='rounded-lg bg-primary/10 px-2 py-1.5 text-xs text-foreground'>
-          Đơn từ {formatKg(DEPOSIT.fromGrams)} nhựa chỉ cần cọc trước{' '}
+          {c.depositCalloutPrefix} {formatKgLocale(DEPOSIT.fromGrams, locale)}{' '}
+          {c.depositCalloutMid}{' '}
           <b>
             {DEPOSIT.percent}% ({formatVnd(price.deposit)})
           </b>
-          , phần còn lại thanh toán khi nhận hàng.
+          {c.depositCalloutSuffix}
         </p>
       )}
       {price.belowMinimum && (
         <p className='rounded-lg bg-amber-500/10 px-2 py-1.5 text-xs text-amber-800 dark:text-amber-300'>
-          Shop nhận in theo yêu cầu từ {formatVnd(MIN_ORDER)}, nên bạn cần đặt
-          ít nhất <b>{unit.minQuantity} sản phẩm này</b> ({unit.minQuantity} ×{' '}
-          {formatVnd(unit.final)} = {formatVnd(unit.minQuantity * unit.final)}).
+          {c.minOrderPrefix} {formatVnd(MIN_ORDER)}
+          {c.minOrderMid}{' '}
+          <b>
+            {unit.minQuantity} {c.minOrderItems}
+          </b>{' '}
+          ({unit.minQuantity} × {formatVnd(unit.final)} ={' '}
+          {formatVnd(unit.minQuantity * unit.final)}).
         </p>
       )}
     </>
@@ -235,6 +246,8 @@ function QuoteBreakdown({
 
 /** Compact quote card, sized to sit under the hero copy: paste a MakerWorld link or type weight and print time. */
 export function PrintQuoteCalculator() {
+  const { t } = useLocale()
+  const c = t.calculator
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [link, setLink] = useState('')
@@ -259,9 +272,7 @@ export function PrintQuoteCalculator() {
       setDesign(data)
     } catch (e) {
       setError(
-        e instanceof Error && e.message
-          ? e.message
-          : 'Không lấy được dữ liệu từ MakerWorld.'
+        e instanceof Error && e.message ? e.message : c.fetchError
       )
     } finally {
       setLoading(false)
@@ -295,7 +306,7 @@ export function PrintQuoteCalculator() {
     <Input
       id='print-quantity'
       inputMode='numeric'
-      title='Số chiếc in của cùng một mẫu'
+      title={c.quantityTitle}
       value={quantityInput}
       onChange={(e) => setQuantityInput(e.target.value.replace(/\D/g, ''))}
       onBlur={() => setQuantity(quantity)}
@@ -318,23 +329,21 @@ export function PrintQuoteCalculator() {
         </div>
         <div>
           <p className='font-bold text-foreground leading-tight'>
-            Tính giá in nhanh
+            {c.title}
           </p>
-          <p className='text-xs text-muted-foreground'>
-            Dán link mẫu MakerWorld hoặc tự nhập số gam nhựa và thời gian in
-          </p>
+          <p className='text-xs text-muted-foreground'>{c.subtitle}</p>
         </div>
       </div>
 
       <div
         role='tablist'
-        aria-label='Cách tính giá'
+        aria-label={c.tabAriaLabel}
         className='grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-sm'
       >
         {(
           [
-            ['link', 'Dán link MakerWorld'],
-            ['manual', 'Nhập gam & thời gian']
+            ['link', c.tabLink],
+            ['manual', c.tabManual]
           ] as const
         ).map(([value, label]) => (
           <button
@@ -358,37 +367,37 @@ export function PrintQuoteCalculator() {
         <div className='space-y-3'>
           <div className='grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)] gap-2'>
             <label className='space-y-1 text-xs text-muted-foreground'>
-              <span>Nhựa (g)</span>
+              <span>{c.plasticLabel}</span>
               <Input
                 inputMode='decimal'
                 value={gramsInput}
                 onChange={(e) => setGramsInput(e.target.value)}
-                placeholder='VD: 250'
+                placeholder={c.plasticPlaceholder}
                 className='bg-background'
               />
             </label>
             <label className='space-y-1 text-xs text-muted-foreground'>
-              <span>Giờ in</span>
+              <span>{c.hoursLabel}</span>
               <Input
                 inputMode='decimal'
                 value={printHours}
                 onChange={(e) => setPrintHours(e.target.value)}
-                placeholder='VD: 5'
+                placeholder={c.hoursPlaceholder}
                 className='bg-background'
               />
             </label>
             <label className='space-y-1 text-xs text-muted-foreground'>
-              <span>Phút</span>
+              <span>{c.minutesLabel}</span>
               <Input
                 inputMode='numeric'
                 value={printMinutes}
                 onChange={(e) => setPrintMinutes(e.target.value)}
-                placeholder='VD: 30'
+                placeholder={c.minutesPlaceholder}
                 className='bg-background'
               />
             </label>
             <label className='space-y-1 text-xs text-muted-foreground'>
-              <span>Số lượng</span>
+              <span>{c.quantityLabel}</span>
               {quantityBox}
             </label>
           </div>
@@ -396,7 +405,8 @@ export function PrintQuoteCalculator() {
             <div className='rounded-xl border-2 border-primary bg-primary/5 p-3 space-y-1.5 text-sm'>
               <div className='flex items-start justify-between gap-3'>
                 <p className='font-medium text-foreground'>
-                  Giá in ước tính{quantity > 1 ? ` (${quantity} chiếc)` : ''}
+                  {c.estimatedPrice}
+                  {quantity > 1 ? ` (${quantity} ${c.piecesUnit})` : ''}
                 </p>
                 <p className='font-bold text-primary whitespace-nowrap'>
                   ≈ {formatVnd(manualQuote.final)}
@@ -410,8 +420,7 @@ export function PrintQuoteCalculator() {
             </div>
           ) : null}
           <p className='text-xs text-muted-foreground leading-relaxed'>
-            Lấy số gam nhựa và thời gian in trong phần mềm slicer (Bambu Studio,
-            Orca…), tính theo nhựa PETG.
+            {c.slicerHint}
           </p>
         </div>
       ) : (
@@ -424,21 +433,21 @@ export function PrintQuoteCalculator() {
             className='flex gap-2'
           >
             <Input
-              aria-label='Link mẫu trên MakerWorld'
+              aria-label={c.linkAriaLabel}
               value={link}
               onChange={(e) => setLink(e.target.value)}
-              placeholder='https://makerworld.com/vi/models/...'
+              placeholder={c.linkPlaceholder}
               className='bg-background'
             />
             <label className='flex shrink-0 items-center gap-1 text-xs text-muted-foreground'>
-              <span>SL</span>
+              <span>{c.quantityShort}</span>
               <span className='w-12'>{quantityBox}</span>
             </label>
             <Button type='submit' disabled={loading || !link.trim()}>
               {loading ? (
                 <Loader2 className='w-4 h-4 animate-spin' />
               ) : (
-                'Tính giá'
+                c.calculateBtn
               )}
             </Button>
           </form>
@@ -456,14 +465,14 @@ export function PrintQuoteCalculator() {
                   {design.title}
                   <span className='font-normal text-muted-foreground'>
                     {' '}
-                    · {quotes.length} file in
+                    · {quotes.length} {c.printFilesSuffix}
                   </span>
                 </p>
                 <Button
                   variant='outline'
                   size='icon'
                   onClick={reset}
-                  title='Tính mẫu khác'
+                  title={c.resetTitle}
                   className='shrink-0'
                 >
                   <RotateCcw className='w-4 h-4' />
@@ -486,11 +495,11 @@ export function PrintQuoteCalculator() {
                         <p className='flex flex-wrap items-center gap-x-2 gap-y-1 text-xs'>
                           <span className='inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 font-semibold text-primary-foreground'>
                             <Star className='w-3 h-3 fill-current' />
-                            Shop đề xuất
+                            {c.recommendedBadge}
                           </span>
                           <span className='text-muted-foreground'>
-                            Nhiều người in nhất ({formatNumber(q.printCount)}{' '}
-                            lượt in
+                            {c.mostPrintedPrefix} ({formatNumber(q.printCount)}{' '}
+                            {c.printsUnit}
                             {q.rating ? `, ${q.rating.toFixed(1)}★` : ''})
                           </span>
                         </p>
@@ -518,16 +527,14 @@ export function PrintQuoteCalculator() {
 
               <p className='text-xs text-muted-foreground'>
                 <span className='font-semibold text-foreground'>
-                  Chọn 1 profile chuẩn bạn muốn, giá tính theo profile bạn in,
-                  KHÔNG PHẢI TẤT CẢ.
+                  {c.profileNoticeBold}
                 </span>{' '}
                 {converted.length > 0 &&
-                  `Đã quy đổi ${converted.join(', ')} sang PETG. `}
-                Có thể phát sinh chi phí hậu kỳ nếu bạn cần. Đặt nhiều sản phẩm thì tính theo tổng số nhựa của cả đơn.
+                  `${c.convertedPrefix} ${converted.join(', ')} ${c.convertedSuffix} `}
+                {c.postProcessingNote}
               </p>
               <p className='text-sm font-medium text-foreground'>
-                Hãy nhắn tin trực tiếp cho shop để nhận báo giá và ưu đãi thêm
-                cho mẫu.
+                {c.ctaNote}
               </p>
             </div>
           )}

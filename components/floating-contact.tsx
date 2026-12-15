@@ -1,5 +1,6 @@
 'use client'
 
+import { useLocale } from '@/components/locale-provider'
 import { cn } from '@/lib/utils'
 import { SendHorizontal, X } from 'lucide-react'
 import Image from 'next/image'
@@ -12,12 +13,6 @@ const ZALO_URL = 'https://zalo.me/0984702938'
 // Messenger glyph from Simple Icons (CC0).
 const MESSENGER_PATH =
   'M.001 11.639C.001 4.949 5.241 0 12.001 0S24 4.95 24 11.639c0 6.689-5.24 11.638-12 11.638-1.21 0-2.38-.16-3.47-.46a.96.96 0 00-.64.05l-2.39 1.05a.96.96 0 01-1.35-.85l-.07-2.14a.97.97 0 00-.32-.68A11.39 11.389 0 01.002 11.64zm8.32-2.19l-3.52 5.6c-.35.53.32 1.139.82.75l3.79-2.87c.26-.2.6-.2.87 0l2.8 2.1c.84.63 2.04.4 2.6-.48l3.52-5.6c.35-.53-.32-1.13-.82-.75l-3.79 2.87c-.25.2-.6.2-.86 0l-2.8-2.1a1.8 1.8 0 00-2.61.48z'
-
-const QUICK_REPLIES = [
-  'Mình muốn báo giá in theo yêu cầu',
-  'Mẫu có sẵn còn hàng không ạ?',
-  'Tư vấn màu sắc giúp mình'
-]
 
 const buttonClass =
   'group relative flex items-center justify-center w-14 h-14 rounded-full shadow-lg transition-transform duration-200 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary'
@@ -45,6 +40,7 @@ function MessengerGlyph({ className }: { className?: string }) {
  */
 export function FloatingContact() {
   const pathname = usePathname()
+  const { t } = useLocale()
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
@@ -72,7 +68,7 @@ export function FloatingContact() {
       {open ? (
         <div
           role='dialog'
-          aria-label='Chat với HMWorkshop qua Messenger'
+          aria-label={t.floatingContact.dialogLabel}
           className='w-[22rem] max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-2xl bg-card shadow-2xl border border-border animate-fade-in-up'
         >
           {/* Header */}
@@ -83,12 +79,12 @@ export function FloatingContact() {
             </span>
             <div className='min-w-0 flex-1'>
               <p className='font-bold leading-tight'>HMWorkshop</p>
-              <p className='text-xs text-white/80'>Nhắn tin qua Messenger</p>
+              <p className='text-xs text-white/80'>{t.floatingContact.messengerSubtitle}</p>
             </div>
             <button
               type='button'
               onClick={() => setOpen(false)}
-              aria-label='Đóng khung chat'
+              aria-label={t.floatingContact.closeChat}
               className='w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors'
             >
               <X className='w-5 h-5' />
@@ -98,10 +94,10 @@ export function FloatingContact() {
           {/* Conversation */}
           <div className='space-y-3 bg-muted/40 px-4 py-4'>
             <div className='max-w-[85%] rounded-2xl rounded-bl-sm bg-card border border-border px-3.5 py-2.5 text-sm text-foreground'>
-              Chào bạn! HMWorkshop có thể giúp gì cho bạn ạ?
+              {t.floatingContact.greeting}
             </div>
             <div className='flex flex-wrap justify-end gap-2'>
-              {QUICK_REPLIES.map((q) => (
+              {t.floatingContact.quickReplies.map((q) => (
                 <button
                   key={q}
                   type='button'
@@ -126,20 +122,20 @@ export function FloatingContact() {
               ref={inputRef}
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder='Nhập tin nhắn...'
-              aria-label='Tin nhắn'
+              placeholder={t.floatingContact.inputPlaceholder}
+              aria-label={t.floatingContact.inputAriaLabel}
               className='min-w-0 flex-1 rounded-full bg-muted px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-[#0084FF]/40'
             />
             <button
               type='submit'
-              aria-label='Gửi qua Messenger'
+              aria-label={t.floatingContact.sendAriaLabel}
               className='w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-[#0084FF] hover:bg-[#0084FF]/10 transition-colors'
             >
               <SendHorizontal className='w-5 h-5' />
             </button>
           </form>
           <p className='bg-card pb-2.5 text-center text-[11px] text-muted-foreground'>
-            Tin nhắn sẽ mở trong Messenger để gửi cho shop.
+            {t.floatingContact.footerNote}
           </p>
         </div>
       ) : (
@@ -147,10 +143,10 @@ export function FloatingContact() {
           href={ZALO_URL}
           target='_blank'
           rel='noopener noreferrer'
-          aria-label='Nhắn tin Zalo'
+          aria-label={t.floatingContact.zaloAria}
           className={cn(buttonClass, 'bg-white')}
         >
-          <Label>Nhắn Zalo</Label>
+          <Label>{t.floatingContact.zaloLabel}</Label>
           <Image src='/zalo.png' alt='' width={56} height={56} className='w-14 h-14 rounded-full' />
         </a>
       )}
@@ -158,14 +154,14 @@ export function FloatingContact() {
       <button
         type='button'
         onClick={() => setOpen((v) => !v)}
-        aria-label={open ? 'Đóng khung chat' : 'Nhắn tin Messenger'}
+        aria-label={open ? t.floatingContact.closeChat : t.floatingContact.messengerAria}
         aria-expanded={open}
         className={cn(buttonClass, 'bg-gradient-to-br from-[#00B2FF] to-[#006AFF]')}
       >
         {!open && (
           <span className='absolute inset-0 rounded-full bg-[#0084FF] animate-ping opacity-25' />
         )}
-        {!open && <Label>Nhắn Messenger</Label>}
+        {!open && <Label>{t.floatingContact.messengerLabel}</Label>}
         {open ? (
           <X className='relative w-7 h-7 text-white' />
         ) : (

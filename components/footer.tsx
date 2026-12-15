@@ -1,9 +1,14 @@
+'use client'
+
 import { BrandLogo } from '@/components/brand-logo'
+import { useLocale } from '@/components/locale-provider'
 import { BUSINESS } from '@/lib/site'
 import { Facebook, Mail, MapPin, Phone } from 'lucide-react'
 import Link from 'next/link'
 
 export function Footer() {
+  const { t } = useLocale()
+
   return (
     <footer className='bg-card border-t border-border overflow-hidden relative'>
       <div className='absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none' />
@@ -18,28 +23,27 @@ export function Footer() {
               <BrandLogo />
             </Link>
             <p className='text-sm text-muted-foreground leading-relaxed font-medium'>
-              Xưởng in 3D theo yêu cầu tại Nha Trang. Quà tặng, đèn ngủ, decor và
-              mọi ý tưởng bạn muốn biến thành hiện thực.
+              {t.footer.tagline}
             </p>
           </div>
 
           {/* Quick Links */}
           <div className='space-y-4'>
             <h3 className='text-xs uppercase tracking-widest font-bold text-foreground'>
-              Sản phẩm
+              {t.footer.productsHeading}
             </h3>
             <nav className='flex flex-col gap-3'>
               <Link
                 href='/products'
                 className='text-sm text-muted-foreground hover:text-primary transition-colors'
               >
-                Bộ sưu tập
+                {t.footer.collection}
               </Link>
               <Link
                 href='/in-theo-yeu-cau'
                 className='text-sm text-muted-foreground hover:text-primary transition-colors'
               >
-                Đặt hàng riêng
+                {t.footer.customOrder}
               </Link>
             </nav>
           </div>
@@ -47,14 +51,14 @@ export function Footer() {
           {/* Brand Links */}
           <div className='space-y-4'>
             <h3 className='text-xs uppercase tracking-widest font-bold text-foreground'>
-              Thương hiệu
+              {t.footer.brandHeading}
             </h3>
             <nav className='flex flex-col gap-3'>
               <Link
                 href='/contact'
                 className='text-sm text-muted-foreground hover:text-primary transition-colors'
               >
-                Liên hệ
+                {t.footer.contact}
               </Link>
             </nav>
           </div>
@@ -62,13 +66,13 @@ export function Footer() {
           {/* Contact Info */}
           <div className='space-y-4'>
             <h3 className='text-xs uppercase tracking-widest font-bold text-foreground'>
-              Kết nối
+              {t.footer.connectHeading}
             </h3>
             <div className='space-y-4'>
               <div className='flex items-start gap-2'>
                 <MapPin className='w-4 h-4 mt-0.5 shrink-0 text-muted-foreground' />
                 <span className='text-sm text-muted-foreground'>
-                  {BUSINESS.addressText}
+                  {t.footer.address}
                 </span>
               </div>
               <a
@@ -93,7 +97,7 @@ export function Footer() {
                   className='text-muted-foreground hover:text-primary transition-colors flex items-start gap-2 group'
                 >
                   <Facebook className='w-5 h-5' />
-                  <span>HMWorkshop trên Facebook</span>
+                  <span>{t.footer.facebookLink}</span>
                 </Link>
               </div>
             </div>
@@ -103,8 +107,7 @@ export function Footer() {
         {/* <CHANGE> Removed policy links section to simplify footer */}
         <div className='mt-12 pt-6 border-t border-border/50 text-center'>
           <p className='text-[10px] uppercase tracking-[0.3em] text-muted-foreground font-bold'>
-            © 2025 HMWorkshop. Chế tác những phiên bản độc bản cho những con
-            người duy nhất.
+            {t.footer.copyright}
           </p>
         </div>
       </div>

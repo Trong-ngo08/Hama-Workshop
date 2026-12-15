@@ -2,6 +2,7 @@
 
 import Image from "next/image"
 import { Images, ImageIcon, Quote } from "lucide-react"
+import { useLocale } from "@/components/locale-provider"
 import type { FeedbackItem } from "@/types/feedback"
 import { cn } from "@/lib/utils"
 
@@ -21,6 +22,7 @@ const AVATAR_COLORS = [
 const TILTS = ["lg:-rotate-1", "lg:rotate-1", "lg:-rotate-[0.5deg]"]
 
 export function FeedbackCard({ item, index, onClick }: FeedbackCardProps) {
+  const { t } = useLocale()
   const images = [...item.feedback_images].sort((a, b) => a.display_order - b.display_order)
   const cover = images[0]
   const initial = item.customer_name.trim().charAt(0).toUpperCase()
@@ -76,10 +78,10 @@ export function FeedbackCard({ item, index, onClick }: FeedbackCardProps) {
           </span>
           <div className="min-w-0 flex-1">
             <p className="font-bold text-foreground truncate">{item.customer_name}</p>
-            <p className="text-xs text-muted-foreground">Khách hàng HMWorkshop</p>
+            <p className="text-xs text-muted-foreground">{t.feedbacks.customerRole}</p>
           </div>
           <span className="text-xs font-semibold text-primary opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all">
-            Xem ảnh →
+            {t.feedbacks.viewPhotos}
           </span>
         </div>
       </div>

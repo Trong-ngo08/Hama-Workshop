@@ -4,6 +4,8 @@ import { ProductCard } from '@/components/product-card'
 import { ProductFilters } from '@/components/product-filters'
 import { ProductSkeleton } from '@/components/product-skeleton'
 import { Button } from '@/components/ui/button'
+import { getDictionary } from '@/lib/i18n'
+import { getServerLocale } from '@/lib/i18n-server'
 import { applyDiscountSetting } from '@/lib/pricing'
 import { withCoverPositions } from '@/lib/cover-position'
 import { getCoverPositions, getDiscountsEnabled } from '@/lib/settings'
@@ -51,8 +53,12 @@ export default async function ProductsPage({
 }: {
   searchParams: Promise<SearchParams>
 }) {
-  const params = await searchParams
-  const supabase = await createClient()
+  const [params, supabase, locale] = await Promise.all([
+    searchParams,
+    createClient(),
+    getServerLocale()
+  ])
+  const t = getDictionary(locale)
   const page = Math.max(1, Number(params.page) || 1)
 
   let products: any[] = []
@@ -181,12 +187,11 @@ export default async function ProductsPage({
           {/* Page Header */}
           <div className='space-y-4 mb-16 lg:mb-24 text-center lg:text-left'>
             <h1 className='text-4xl lg:text-7xl lg:leading-24 font-bold text-foreground tracking-tighter uppercase font-mono'>
-              Bộ sưu tập <br className='hidden lg:block' />{' '}
-              <span className='text-primary italic'>Độc bản</span>
+              {t.products.headingLine1} <br className='hidden lg:block' />{' '}
+              <span className='text-primary italic'>{t.products.headingLine2}</span>
             </h1>
             <p className='text-sm lg:text-base text-muted-foreground leading-relaxed max-w-xl mx-auto lg:mx-0 font-medium uppercase tracking-widest'>
-              Từng lớp nhựa in 3D chính xác, từng chi tiết hoàn thiện tỉ mỉ.
-              Mỗi sản phẩm đều có thể tùy chỉnh để trở thành của riêng bạn.
+              {t.products.subtitle}
             </p>
           </div>
 
@@ -197,8 +202,8 @@ export default async function ProductsPage({
               <div className='flex items-center justify-between mb-8 border-b border-border/50 pb-4'>
                 <span className='text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-bold'>
                   {totalCount > 0
-                    ? `${totalCount} sản phẩm${totalPages > 1 ? ` — Trang ${page}/${totalPages}` : ''}`
-                    : 'Không có sản phẩm'}
+                    ? `${totalCount} ${t.products.countSuffix}${totalPages > 1 ? ` — ${t.products.pagePrefix} ${page}/${totalPages}` : ''}`
+                    : t.products.noProductsCount}
                 </span>
               </div>
 
@@ -232,13 +237,13 @@ export default async function ProductsPage({
                           <Button variant='outline' asChild className='gap-1'>
                             <Link href={buildPageUrl(page - 1)}>
                               <ChevronLeft className='w-4 h-4' />
-                              Trước
+                              {t.products.prevPage}
                             </Link>
                           </Button>
                         ) : (
                           <Button variant='outline' disabled className='gap-1'>
                             <ChevronLeft className='w-4 h-4' />
-                            Trước
+                            {t.products.prevPage}
                           </Button>
                         )}
 
@@ -249,13 +254,13 @@ export default async function ProductsPage({
                         {page < totalPages ? (
                           <Button variant='outline' asChild className='gap-1'>
                             <Link href={buildPageUrl(page + 1)}>
-                              Tiếp
+                              {t.products.nextPage}
                               <ChevronRight className='w-4 h-4' />
                             </Link>
                           </Button>
                         ) : (
                           <Button variant='outline' disabled className='gap-1'>
-                            Tiếp
+                            {t.products.nextPage}
                             <ChevronRight className='w-4 h-4' />
                           </Button>
                         )}
@@ -270,11 +275,10 @@ export default async function ProductsPage({
                       </div>
                       <div className='space-y-2'>
                         <h3 className='text-xl font-bold uppercase tracking-tight'>
-                          Trống kho
+                          {t.products.emptyTitle}
                         </h3>
                         <p className='text-sm text-muted-foreground font-medium'>
-                          Chúng tôi không tìm thấy sản phẩm nào khớp với bộ lọc
-                          hiện tại của bạn.
+                          {t.products.emptyDesc}
                         </p>
                       </div>
                       <Button
@@ -282,7 +286,7 @@ export default async function ProductsPage({
                         variant='default'
                         className='rounded-full px-8 bg-primary hover:bg-primary/90'
                       >
-                        <a href='/products'>Xem tất cả sản phẩm</a>
+                        <a href='/products'>{t.products.viewAllBtn}</a>
                       </Button>
                     </div>
                   </div>

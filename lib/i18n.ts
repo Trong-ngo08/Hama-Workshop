@@ -1,0 +1,670 @@
+export type Locale = 'vi' | 'ru'
+
+export const DEFAULT_LOCALE: Locale = 'vi'
+export const LOCALE_COOKIE = 'hmw_locale'
+export const SUPPORTED_LOCALES: readonly Locale[] = ['vi', 'ru'] as const
+
+export function normalizeLocale(value?: string | null): Locale {
+  if (value === 'ru') return 'ru'
+  return 'vi'
+}
+
+export function formatKgLocale(grams: number, locale: Locale): string {
+  const num = (grams / 1000).toLocaleString(locale === 'ru' ? 'ru-RU' : 'vi-VN', {
+    maximumFractionDigits: 1
+  })
+  return locale === 'ru' ? `${num} кг` : `${num} kg`
+}
+
+export function formatDurationLocale(hours: number, locale: Locale): string {
+  const totalMinutes = Math.round(hours * 60)
+  const h = Math.floor(totalMinutes / 60)
+  const m = totalMinutes % 60
+  if (locale === 'ru') {
+    if (h === 0) return `${m} мин`
+    return m === 0 ? `${h} ч` : `${h} ч ${m} мин`
+  }
+  if (h === 0) return `${m} phút`
+  return m === 0 ? `${h} giờ` : `${h} giờ ${m} phút`
+}
+
+const vi = {
+  langSwitcher: {
+    ariaLabel: 'Chuyển ngôn ngữ',
+    viLabel: 'Tiếng Việt',
+    ruLabel: 'Русский'
+  },
+  theme: {
+    toLight: 'Chuyển sang giao diện sáng',
+    toDark: 'Chuyển sang giao diện tối',
+    lightTitle: 'Giao diện sáng',
+    darkTitle: 'Giao diện tối'
+  },
+  header: {
+    home: 'Trang chủ',
+    products: 'Sản phẩm',
+    feedbacks: 'Feedback',
+    gacha: 'Quay gacha',
+    contact: 'Liên hệ',
+    customPrint: 'In theo yêu cầu'
+  },
+  footer: {
+    tagline:
+      'Xưởng in 3D theo yêu cầu tại Nha Trang. Quà tặng, đèn ngủ, decor và mọi ý tưởng bạn muốn biến thành hiện thực.',
+    productsHeading: 'Sản phẩm',
+    collection: 'Bộ sưu tập',
+    customOrder: 'Đặt hàng riêng',
+    brandHeading: 'Thương hiệu',
+    contact: 'Liên hệ',
+    connectHeading: 'Kết nối',
+    address: 'Phước Đồng, Nam Nha Trang, Khánh Hòa',
+    facebookLink: 'HMWorkshop trên Facebook',
+    copyright:
+      '© 2025 HMWorkshop. Chế tác những phiên bản độc bản cho những con người duy nhất.'
+  },
+  floatingContact: {
+    dialogLabel: 'Chat với HMWorkshop qua Messenger',
+    messengerSubtitle: 'Nhắn tin qua Messenger',
+    closeChat: 'Đóng khung chat',
+    greeting: 'Chào bạn! HMWorkshop có thể giúp gì cho bạn ạ?',
+    quickReplies: [
+      'Mình muốn báo giá in theo yêu cầu',
+      'Mẫu có sẵn còn hàng không ạ?',
+      'Tư vấn màu sắc giúp mình'
+    ],
+    inputPlaceholder: 'Nhập tin nhắn...',
+    inputAriaLabel: 'Tin nhắn',
+    sendAriaLabel: 'Gửi qua Messenger',
+    footerNote: 'Tin nhắn sẽ mở trong Messenger để gửi cho shop.',
+    zaloAria: 'Nhắn tin Zalo',
+    zaloLabel: 'Nhắn Zalo',
+    messengerAria: 'Nhắn tin Messenger',
+    messengerLabel: 'Nhắn Messenger'
+  },
+  orderButton: {
+    message: 'Nhắn tin'
+  },
+  home: {
+    locationBadge: 'Xưởng in 3D theo yêu cầu tại Nha Trang',
+    heroTitleLine1: 'Công nghệ in 3D',
+    heroTitleLine2: '× In theo yêu cầu tại Nha Trang',
+    heroDescription:
+      'Xưởng in 3D theo yêu cầu tại Nha Trang: mô hình, quà tặng, móc khóa, đèn ngủ, decor in bằng nhựa PETG bền đẹp.',
+    heroPrimaryCta: 'Xem sản phẩm',
+    featuredHeading: 'Mẫu có sẵn',
+    featuredDesc:
+      'Mỗi sản phẩm là một bản thiết kế riêng — có thể thay đổi màu sắc, kích thước và mang dấu ấn cá nhân.',
+    viewAll: 'Xem tất cả',
+    marquee: [
+      'IN 3D',
+      'NHA TRANG',
+      'CÁ NHÂN HÓA',
+      'ĐỘC BẢN',
+      'KHÔNG ĐẠI TRÀ',
+      'HMWorkshop',
+      'THIẾT KẾ RIÊNG',
+      'QUÀ TẶNG Ý NGHĨA',
+      'HOÀN THIỆN TỈ MỈ'
+    ]
+  },
+  calculator: {
+    title: 'Tính giá in nhanh',
+    subtitle: 'Dán link mẫu MakerWorld hoặc tự nhập số gam nhựa và thời gian in',
+    tabAriaLabel: 'Cách tính giá',
+    tabLink: 'Dán link MakerWorld',
+    tabManual: 'Nhập gam & thời gian',
+    plasticLabel: 'Nhựa (g)',
+    plasticPlaceholder: 'VD: 250',
+    hoursLabel: 'Giờ in',
+    hoursPlaceholder: 'VD: 5',
+    minutesLabel: 'Phút',
+    minutesPlaceholder: 'VD: 30',
+    quantityLabel: 'Số lượng',
+    quantityShort: 'SL',
+    quantityTitle: 'Số chiếc in của cùng một mẫu',
+    estimatedPrice: 'Giá in ước tính',
+    piecesUnit: 'chiếc',
+    slicerHint:
+      'Lấy số gam nhựa và thời gian in trong phần mềm slicer (Bambu Studio, Orca…), tính theo nhựa PETG.',
+    linkAriaLabel: 'Link mẫu trên MakerWorld',
+    linkPlaceholder: 'https://makerworld.com/vi/models/...',
+    calculateBtn: 'Tính giá',
+    fetchError: 'Không lấy được dữ liệu từ MakerWorld.',
+    printFilesSuffix: 'file in',
+    resetTitle: 'Tính mẫu khác',
+    recommendedBadge: 'Shop đề xuất',
+    mostPrintedPrefix: 'Nhiều người in nhất',
+    printsUnit: 'lượt in',
+    profileNoticeBold:
+      'Chọn 1 profile chuẩn bạn muốn, giá tính theo profile bạn in, KHÔNG PHẢI TẤT CẢ.',
+    convertedPrefix: 'Đã quy đổi',
+    convertedSuffix: 'sang PETG.',
+    postProcessingNote:
+      'Có thể phát sinh chi phí hậu kỳ nếu bạn cần. Đặt nhiều sản phẩm thì tính theo tổng số nhựa của cả đơn.',
+    ctaNote:
+      'Hãy nhắn tin trực tiếp cho shop để nhận báo giá và ưu đãi thêm cho mẫu.',
+    priceFromPrefix: 'Giá in chỉ từ',
+    priceFromSuffix: 'nhựa',
+    shippingExcluded: 'Chưa bao gồm phí ship.',
+    detailsBtn: 'Chi tiết',
+    priceTableTitle: 'Bảng giá in 3D',
+    colTotalPlastic: 'Tổng nhựa cả đơn',
+    colPlasticPrice: 'Giá nhựa',
+    underPrefix: 'Dưới',
+    fromPrefix: 'Từ',
+    machineHourLabel: 'Giờ máy in',
+    perHourUnit: 'giờ',
+    perGramUnit: 'g',
+    formulaNote: 'Giá = tiền nhựa + tiền giờ in, làm tròn đến 1.000đ.',
+    petgNote: 'Nhựa PETG.',
+    depositRulePrefix: 'Đơn từ',
+    depositRuleMid: 'nhựa chỉ cần cọc',
+    breakdownPlastic: 'Nhựa:',
+    breakdownPrint: 'In:',
+    breakdownHoursUnit: 'giờ',
+    breakdownTotal: 'Tổng',
+    breakdownRounded: '(làm tròn)',
+    breakdownEach: 'Mỗi chiếc khoảng',
+    depositCalloutPrefix: 'Đơn từ',
+    depositCalloutMid: 'nhựa chỉ cần cọc trước',
+    depositCalloutSuffix: ', phần còn lại thanh toán khi nhận hàng.',
+    minOrderPrefix: 'Shop nhận in theo yêu cầu từ',
+    minOrderMid: ', nên bạn cần đặt ít nhất',
+    minOrderItems: 'sản phẩm này'
+  },
+  products: {
+    headingLine1: 'Bộ sưu tập',
+    headingLine2: 'Độc bản',
+    subtitle:
+      'Từng lớp nhựa in 3D chính xác, từng chi tiết hoàn thiện tỉ mỉ. Mỗi sản phẩm đều có thể tùy chỉnh để trở thành của riêng bạn.',
+    countSuffix: 'sản phẩm',
+    pagePrefix: 'Trang',
+    noProductsCount: 'Không có sản phẩm',
+    prevPage: 'Trước',
+    nextPage: 'Tiếp',
+    emptyTitle: 'Trống kho',
+    emptyDesc:
+      'Chúng tôi không tìm thấy sản phẩm nào khớp với bộ lọc hiện tại của bạn.',
+    viewAllBtn: 'Xem tất cả sản phẩm',
+    searchPlaceholder: 'Tìm sản phẩm...',
+    categoriesHeading: 'Danh mục',
+    resetFilters: 'Đặt lại',
+    filterBtn: 'Bộ lọc',
+    filterSheetTitle: 'Lọc sản phẩm',
+    viewDetails: 'Xem chi tiết',
+    outOfStock: 'Hết hàng',
+    secondImageAlt: 'ảnh 2'
+  },
+  productDetail: {
+    home: 'Trang chủ',
+    products: 'Sản phẩm',
+    backToList: 'Quay lại danh sách',
+    copySuccess: 'Đã copy đường dẫn thành công',
+    copiedTitle: 'Đã copy link',
+    copyTitle: 'Copy link',
+    colorLabel: 'Màu sắc:',
+    colorValue: 'Tùy chọn theo yêu cầu',
+    orderBtn: 'Đặt hàng',
+    badgeCustom: 'Thiết kế riêng',
+    badgePrecision: 'In 3D chính xác',
+    badgeUnique: 'Độc bản',
+    relatedHeading: 'Sản phẩm liên quan',
+    relatedSubheading: 'Các sản phẩm khác trong cùng danh mục',
+    viewMoreIn: 'Xem thêm trong',
+    notFoundTitle: 'Không tìm thấy sản phẩm',
+    notFoundDesc: 'Sản phẩm bạn đang tìm kiếm không tồn tại hoặc đã bị xóa.',
+    viewAllProducts: 'Xem tất cả sản phẩm',
+    backHome: 'Về trang chủ'
+  },
+  customPrint: {
+    badge: 'In 3D theo yêu cầu',
+    title: 'In 3D theo yêu cầu tại Nha Trang, Khánh Hòa',
+    intro:
+      'HMWorkshop là xưởng in 3D ở Nha Trang, nhận in mô hình, quà tặng, đèn ngủ, đồ decor và đồ dùng theo mẫu bạn chọn. Chọn mẫu trên MakerWorld, chọn profile in, xem giá ngay tại đây và nhắn tin cho shop qua Messenger.',
+    step1Title: 'Tìm mẫu và copy link',
+    step1Desc:
+      'Vào MakerWorld (trang chia sẻ mô hình in 3D miễn phí), tìm sản phẩm bạn muốn in rồi copy link trang mẫu đó.',
+    openMakerWorld: 'Mở MakerWorld',
+    step2Title: 'Dán link để xem giá in',
+    step2Desc:
+      'Dán link mẫu MakerWorld vào ô bên dưới, giá in sẽ hiện ra ngay.',
+    pricePartsTitle: 'Giá in được tính gồm 3 phần:',
+    pricePart1: 'Tiền nhựa: số gam nhựa PETG × giá nhựa theo bảng bên dưới.',
+    pricePart2Prefix: 'Tiền máy in:',
+    pricePart2Suffix: 'in, không đổi theo số lượng.',
+    pricePart3: 'Phụ kiện (dây móc, clicker…) nếu có.',
+    priceExamplePrefix: 'Tổng làm tròn đến 1.000đ. Ví dụ: mẫu dùng 100 g nhựa, in 5 giờ =',
+    tierTitle: 'Giá nhựa theo tổng số nhựa của đơn:',
+    tierUnderPrefix: 'Dưới',
+    tierFromPrefix: 'Từ',
+    tierPlasticSuffix: 'nhựa:',
+    perGramFull: 'gam',
+    tierFootnote:
+      'Một giá nhựa áp cho toàn bộ số gram của đơn, tính theo tổng số nhựa của cả đơn kể cả khi bạn đặt nhiều mẫu hoặc nhiều sản phẩm.',
+    step3Title: 'Chọn 1 profile in',
+    step3Desc:
+      'Một mẫu trên MakerWorld thường có nhiều profile (file in): bản đầy đủ, bản thu nhỏ, từng chi tiết riêng… Mỗi profile có giá riêng trong bảng tính giá ở trên.',
+    step3Bullet1Before: 'Chọn',
+    step3Bullet1Bold1: '1 profile chuẩn',
+    step3Bullet1Mid: 'bạn muốn in. Giá tính theo profile bạn chọn,',
+    step3Bullet1Bold2: 'không phải cộng tất cả',
+    step3Bullet2Before: 'Profile có nhãn',
+    step3Bullet2After:
+      'là profile được nhiều người in và đánh giá tốt nhất. Nếu chưa biết chọn, hãy chọn profile này.',
+    step3Bullet3: 'Ghi lại tên profile để gửi cho shop ở bước sau.',
+    step4Title: 'Nhắn tin cho shop',
+    step4Desc:
+      'Bấm nút bên dưới để mở Messenger nhắn tin cho shop, gửi link mẫu, tên profile và màu bạn muốn. Nhắn tin trực tiếp để nhận báo giá và ưu đãi thêm cho mẫu.',
+    notesTitle: 'Lưu ý',
+    note1: 'Giá trên đã bao gồm in và gỡ sản phẩm thô.',
+    note2:
+      'Chưa bao gồm xử lý chi tiết và lắp ghép với các mẫu có độ khó cao.',
+    note3: 'Chưa bao gồm phí ship.',
+    note4Prefix:
+      'Khách hàng in theo yêu cầu cần thanh toán trước toàn bộ chi phí. Đơn từ',
+    note4Mid: 'nhựa chỉ cần cọc trước',
+    workshopTitle: 'Xưởng in 3D theo yêu cầu ở Nha Trang',
+    workshopP1Before: 'HMWorkshop in trực tiếp tại xưởng ở',
+    workshopP1After:
+      'bằng máy in 3D Bambu Lab, nên bạn biết rõ giá từ đầu và nhận sản phẩm đúng như mẫu. Khách ở Nha Trang có thể nhắn tin hẹn nhận tại xưởng, khách ở tỉnh khác shop gửi giao hàng toàn quốc.',
+    workshopP2Prefix: 'Shop nhận in 3D cho khách khắp Khánh Hòa:',
+    workshopP2Suffix:
+      'Bạn đặt online, sản phẩm in xong được gửi tận nơi.',
+    feature1Title: 'Nhựa PETG bền',
+    feature1Desc:
+      'Dẻo dai, chịu nhiệt tốt hơn PLA, dùng được cả cho đồ dùng hằng ngày. Nhiều màu để chọn.',
+    feature2Title: 'Giá minh bạch',
+    feature2Prefix: 'Nhựa từ',
+    feature2Mid: 'theo số lượng, máy in',
+    feature2Suffix: 'Dán link là thấy giá, không phải chờ báo giá.',
+    feature3Title: 'In gì cũng được',
+    feature3Desc:
+      'Mô hình game, Minecraft, móc khóa, đèn ngủ, đồ decor, quà tặng, đồ cosplay và phụ kiện theo yêu cầu.',
+    faqTitle: 'Câu hỏi thường gặp',
+    addressTitle: 'Địa chỉ xưởng',
+    phoneZaloLabel: 'Điện thoại/Zalo:',
+    mapsLink: 'Xem đường đi trên Google Maps',
+    mapIframeTitle: 'Bản đồ xưởng HMWorkshop tại Nha Trang'
+  },
+  contact: {
+    badge: 'Liên hệ với chúng tôi',
+    title: 'Hãy kể cho chúng tôi nghe ý tưởng của bạn',
+    subtitle:
+      'Chúng tôi luôn sẵn sàng lắng nghe và biến ý tưởng của bạn thành những sản phẩm in 3D độc đáo',
+    infoTitle: 'Thông tin liên hệ',
+    infoSubtitle:
+      'Liên hệ trực tiếp với chúng tôi qua các kênh sau để được tư vấn nhanh nhất:',
+    quickTitle: 'Liên hệ nhanh',
+    quickDesc:
+      'Bạn đã có ý tưởng cụ thể? Liên hệ ngay để được tư vấn và báo giá!',
+    callNow: 'Gọi ngay',
+    quickFootnote:
+      'Xem quá trình in 3D · Mẫu in 3D mới nhất · Tư vấn & báo giá trực tiếp',
+    addressLabel: 'Địa chỉ',
+    addressValue: 'Phước Đồng, Nam Nha Trang, Khánh Hòa',
+    phoneLabel: 'Điện thoại',
+    emailLabel: 'Email',
+    hoursLabel: 'Giờ làm việc',
+    hoursWeekday: 'Thứ 2 - Thứ 6: 9:00 - 18:00',
+    hoursWeekend: 'Thứ 7 - Chủ nhật: 9:00 - 17:00',
+    faqTitle: 'Câu hỏi thường gặp',
+    faqSubtitle: 'Một số câu hỏi khách hàng thường quan tâm',
+    faqs: [
+      {
+        q: 'Thời gian hoàn thành đơn hàng?',
+        a: 'Thời gian hoàn thành phụ thuộc vào độ phức tạp của sản phẩm, thường từ 3-14 ngày làm việc.'
+      },
+      {
+        q: 'Có nhận đặt hàng theo yêu cầu không?',
+        a: 'Có! Chúng tôi nhận đặt hàng theo yêu cầu riêng. Hãy mô tả ý tưởng và chúng tôi sẽ báo giá cho bạn.'
+      },
+      {
+        q: 'Phương thức thanh toán?',
+        a: 'Chúng tôi nhận thanh toán qua chuyển khoản ngân hàng, ví điện tử hoặc tiền mặt khi giao hàng.'
+      },
+      {
+        q: 'Có giao hàng toàn quốc không?',
+        a: 'Có! Chúng tôi giao hàng toàn quốc qua các đơn vị vận chuyển uy tín với phí ship hợp lý.'
+      }
+    ]
+  },
+  feedbacks: {
+    title: 'Feedback thực tế',
+    subtitle:
+      'Những hình ảnh và cảm nhận từ khách hàng đã tin tưởng HMWorkshop.',
+    empty: 'Chưa có feedback nào.',
+    photoWallTitle: 'Ảnh thực tế từ khách',
+    photoWallSubtitle:
+      'Hình ảnh và tin nhắn khách hàng gửi về sau khi nhận hàng.',
+    photosUnit: 'ảnh',
+    customerRole: 'Khách hàng HMWorkshop',
+    viewPhotos: 'Xem ảnh →',
+    modalPhotosUnit: 'hình ảnh'
+  },
+  loading: {
+    text: 'Đang tải...'
+  }
+}
+
+const ru: typeof vi = {
+  langSwitcher: {
+    ariaLabel: 'Переключить язык',
+    viLabel: 'Tiếng Việt',
+    ruLabel: 'Русский'
+  },
+  theme: {
+    toLight: 'Переключить на светлую тему',
+    toDark: 'Переключить на тёмную тему',
+    lightTitle: 'Светлая тема',
+    darkTitle: 'Тёмная тема'
+  },
+  header: {
+    home: 'Главная',
+    products: 'Каталог',
+    feedbacks: 'Отзывы',
+    gacha: 'Гача',
+    contact: 'Контакты',
+    customPrint: 'Печать на заказ'
+  },
+  footer: {
+    tagline:
+      'Мастерская 3D-печати на заказ в Нячанге. Подарки, ночники, декор и любые ваши идеи в реальности.',
+    productsHeading: 'Каталог',
+    collection: 'Все товары',
+    customOrder: 'Печать на заказ',
+    brandHeading: 'Мастерская',
+    contact: 'Контакты',
+    connectHeading: 'Связаться с нами',
+    address: 'Фыокдонг, Южный Нячанг, Кханьхоа',
+    facebookLink: 'HMWorkshop на Facebook',
+    copyright:
+      '© 2025 HMWorkshop. Создаём уникальные вещи для особенных людей.'
+  },
+  floatingContact: {
+    dialogLabel: 'Чат с HMWorkshop в Messenger',
+    messengerSubtitle: 'Написать в Messenger',
+    closeChat: 'Закрыть чат',
+    greeting: 'Здравствуйте! Чем HMWorkshop может вам помочь?',
+    quickReplies: [
+      'Хочу узнать цену 3D-печати на заказ',
+      'Есть ли готовые модели в наличии?',
+      'Помогите выбрать цвет пластика'
+    ],
+    inputPlaceholder: 'Введите сообщение...',
+    inputAriaLabel: 'Сообщение',
+    sendAriaLabel: 'Отправить в Messenger',
+    footerNote: 'Сообщение откроется в Messenger для отправки в мастерскую.',
+    zaloAria: 'Написать в Zalo',
+    zaloLabel: 'Чат в Zalo',
+    messengerAria: 'Написать в Messenger',
+    messengerLabel: 'Чат в Messenger'
+  },
+  orderButton: {
+    message: 'Написать'
+  },
+  home: {
+    locationBadge: 'Мастерская 3D-печати на заказ в Нячанге',
+    heroTitleLine1: '3D-печать на заказ',
+    heroTitleLine2: '× Мастерская в Нячанге',
+    heroDescription:
+      'Мастерская 3D-печати в Нячанге: фигурки, подарки, брелоки, ночники и декор из прочного пластика PETG.',
+    heroPrimaryCta: 'Смотреть каталог',
+    featuredHeading: 'Готовые модели',
+    featuredDesc:
+      'Каждое изделие печатается индивидуально — можно изменить цвет, размер и добавить персональные детали.',
+    viewAll: 'Смотреть все',
+    marquee: [
+      '3D-ПЕЧАТЬ',
+      'НЯЧАНГ',
+      'ПЕРСОНАЛИЗАЦИЯ',
+      'УНИКАЛЬНО',
+      'НЕ МАСС-МАРКЕТ',
+      'HMWorkshop',
+      'НА ЗАКАЗ',
+      'ПОДАРКИ СО СМЫСЛОМ',
+      'АККУРАТНАЯ РАБОТА'
+    ]
+  },
+  calculator: {
+    title: 'Быстрый расчёт цены',
+    subtitle: 'Вставьте ссылку на MakerWorld или введите вес пластика и время печати',
+    tabAriaLabel: 'Способ расчёта',
+    tabLink: 'Ссылка MakerWorld',
+    tabManual: 'Вес и время вручную',
+    plasticLabel: 'Пластик (г)',
+    plasticPlaceholder: 'Напр.: 250',
+    hoursLabel: 'Часы',
+    hoursPlaceholder: 'Напр.: 5',
+    minutesLabel: 'Минуты',
+    minutesPlaceholder: 'Напр.: 30',
+    quantityLabel: 'Кол-во',
+    quantityShort: 'Шт',
+    quantityTitle: 'Количество копий одной модели',
+    estimatedPrice: 'Ориентировочная цена',
+    piecesUnit: 'шт.',
+    slicerHint:
+      'Возьмите вес пластика (в граммах) и время печати из слайсера (Bambu Studio, Orca…), расчёт для пластика PETG.',
+    linkAriaLabel: 'Ссылка на модель MakerWorld',
+    linkPlaceholder: 'https://makerworld.com/en/models/...',
+    calculateBtn: 'Рассчитать',
+    fetchError: 'Не удалось получить данные с MakerWorld.',
+    printFilesSuffix: 'проф.',
+    resetTitle: 'Рассчитать другую модель',
+    recommendedBadge: 'Рекомендуем',
+    mostPrintedPrefix: 'Самый популярный',
+    printsUnit: 'печатей',
+    profileNoticeBold:
+      'Выберите 1 нужный профиль — цена считается только за выбранный профиль, НЕ за все сразу.',
+    convertedPrefix: 'Пересчитано из',
+    convertedSuffix: 'в PETG.',
+    postProcessingNote:
+      'При необходимости может добавиться стоимость постобработки. При заказе нескольких изделий скидка считается по общему весу пластика.',
+    ctaNote:
+      'Напишите нам напрямую для точного расчёта и дополнительной скидки на заказ.',
+    priceFromPrefix: 'Цена печати от',
+    priceFromSuffix: 'пластика',
+    shippingExcluded: 'Без учёта доставки.',
+    detailsBtn: 'Подробнее',
+    priceTableTitle: 'Прайс-лист 3D-печати',
+    colTotalPlastic: 'Общий вес заказа',
+    colPlasticPrice: 'Цена пластика',
+    underPrefix: 'До',
+    fromPrefix: 'От',
+    machineHourLabel: 'Время работы принтера',
+    perHourUnit: 'ч',
+    perGramUnit: 'г',
+    formulaNote: 'Цена = пластик + время печати, округление до 1.000đ.',
+    petgNote: 'Пластик PETG.',
+    depositRulePrefix: 'Для заказов от',
+    depositRuleMid: 'пластика предоплата всего',
+    breakdownPlastic: 'Пластик:',
+    breakdownPrint: 'Печать:',
+    breakdownHoursUnit: 'ч',
+    breakdownTotal: 'Итого',
+    breakdownRounded: '(округл.)',
+    breakdownEach: 'За 1 шт. примерно',
+    depositCalloutPrefix: 'Для заказов от',
+    depositCalloutMid: 'пластика достаточно предоплаты',
+    depositCalloutSuffix: ', остаток — при получении.',
+    minOrderPrefix: 'Минимальный заказ на печать — от',
+    minOrderMid: ', поэтому нужно заказать минимум',
+    minOrderItems: 'шт. этой модели'
+  },
+  products: {
+    headingLine1: 'Коллекция',
+    headingLine2: 'Уникальных работ',
+    subtitle:
+      'Точная послойная 3D-печать и аккуратная отделка каждой детали. Любую модель можно настроить под вас.',
+    countSuffix: 'товаров',
+    pagePrefix: 'Стр.',
+    noProductsCount: 'Нет товаров',
+    prevPage: 'Назад',
+    nextPage: 'Далее',
+    emptyTitle: 'Ничего не найдено',
+    emptyDesc: 'По выбранным фильтрам товаров не найдено.',
+    viewAllBtn: 'Показать все товары',
+    searchPlaceholder: 'Поиск товаров...',
+    categoriesHeading: 'Категории',
+    resetFilters: 'Сбросить',
+    filterBtn: 'Фильтры',
+    filterSheetTitle: 'Фильтр товаров',
+    viewDetails: 'Подробнее',
+    outOfStock: 'Нет в наличии',
+    secondImageAlt: 'фото 2'
+  },
+  productDetail: {
+    home: 'Главная',
+    products: 'Каталог',
+    backToList: 'Назад в каталог',
+    copySuccess: 'Ссылка скопирована',
+    copiedTitle: 'Скопировано',
+    copyTitle: 'Скопировать ссылку',
+    colorLabel: 'Цвет:',
+    colorValue: 'На выбор по запросу',
+    orderBtn: 'Заказать',
+    badgeCustom: 'На заказ',
+    badgePrecision: 'Точная 3D-печать',
+    badgeUnique: 'Уникально',
+    relatedHeading: 'Похожие товары',
+    relatedSubheading: 'Другие модели из этой категории',
+    viewMoreIn: 'Смотреть ещё в',
+    notFoundTitle: 'Товар не найден',
+    notFoundDesc: 'Запрашиваемый товар не существует или был удалён.',
+    viewAllProducts: 'Смотреть все товары',
+    backHome: 'На главную'
+  },
+  customPrint: {
+    badge: '3D-печать на заказ',
+    title: '3D-печать на заказ в Нячанге, Кханьхоа',
+    intro:
+      'HMWorkshop — мастерская 3D-печати в Нячанге. Печатаем фигурки, подарки, ночники, декор и полезные вещи по вашим моделям. Выберите модель на MakerWorld, узнайте цену прямо здесь и напишите нам в Messenger.',
+    step1Title: 'Найдите модель и скопируйте ссылку',
+    step1Desc:
+      'Откройте MakerWorld (бесплатный каталог 3D-моделей), найдите нужную модель и скопируйте ссылку на её страницу.',
+    openMakerWorld: 'Открыть MakerWorld',
+    step2Title: 'Вставьте ссылку для расчёта цены',
+    step2Desc:
+      'Вставьте ссылку с MakerWorld в поле ниже — ориентировочная цена появится сразу.',
+    pricePartsTitle: 'Цена печати состоит из 3 частей:',
+    pricePart1: 'Пластик: вес PETG в граммах × тариф из таблицы ниже.',
+    pricePart2Prefix: 'Время принтера:',
+    pricePart2Suffix: 'печати, не зависит от объёма заказа.',
+    pricePart3: 'Фурнитура (шнурки, кликеры и т.д.), если требуется.',
+    priceExamplePrefix:
+      'Итог округляется до 1.000đ. Пример: 100 г пластика и 5 ч печати =',
+    tierTitle: 'Тариф на пластик от общего веса заказа:',
+    tierUnderPrefix: 'До',
+    tierFromPrefix: 'От',
+    tierPlasticSuffix: 'пластика:',
+    perGramFull: 'г',
+    tierFootnote:
+      'Один тариф применяется ко всему весу заказа — даже если вы заказываете несколько разных моделей.',
+    step3Title: 'Выберите 1 профиль печати',
+    step3Desc:
+      'У одной модели на MakerWorld часто есть несколько профилей (файлов печати): полная версия, мини-версия, отдельные детали… У каждого профиля своя цена в калькуляторе выше.',
+    step3Bullet1Before: 'Выберите',
+    step3Bullet1Bold1: '1 нужный профиль',
+    step3Bullet1Mid: 'для печати. Цена считается по выбранному профилю,',
+    step3Bullet1Bold2: 'а не суммируется за все',
+    step3Bullet2Before: 'Профиль с меткой',
+    step3Bullet2After:
+      '— самый популярный и проверенный. Если сомневаетесь, выбирайте его.',
+    step3Bullet3: 'Запомните название профиля, чтобы отправить его нам.',
+    step4Title: 'Напишите нам',
+    step4Desc:
+      'Нажмите кнопку ниже, чтобы открыть Messenger, отправьте ссылку на модель, название профиля и желаемый цвет. Напишите напрямую для точной цены и скидки.',
+    notesTitle: 'Важно знать',
+    note1: 'В цену включена печать и первичное снятие поддержек.',
+    note2:
+      'Дополнительная постобработка и сложная сборка оплачиваются отдельно.',
+    note3: 'Доставка оплачивается отдельно.',
+    note4Prefix:
+      'Для заказов на печать требуется полная предоплата. Для заказов от',
+    note4Mid: 'пластика — предоплата всего',
+    workshopTitle: 'Мастерская 3D-печати в Нячанге',
+    workshopP1Before: 'HMWorkshop печатает напрямую в мастерской по адресу',
+    workshopP1After:
+      'на 3D-принтерах Bambu Lab — прозрачная цена с самого начала и аккуратное качество. В Нячанге можно забрать в мастерской, по Вьетнаму отправляем доставкой.',
+    workshopP2Prefix: 'Принимаем заказы по всей провинции Кханьхоа:',
+    workshopP2Suffix: 'Оформите онлайн — доставим готовое изделие прямо к вам.',
+    feature1Title: 'Прочный PETG',
+    feature1Desc:
+      'Прочнее и термостойче PLA, подходит для повседневных вещей и декора. Большой выбор цветов.',
+    feature2Title: 'Прозрачная цена',
+    feature2Prefix: 'Пластик от',
+    feature2Mid: 'в зависимости от веса, принтер',
+    feature2Suffix: 'Вставьте ссылку и сразу увидите цену.',
+    feature3Title: 'Печатаем почти всё',
+    feature3Desc:
+      'Игровые фигурки, Minecraft, брелоки, ночники, декор, подарки, косплей-реквизит и аксессуары на заказ.',
+    faqTitle: 'Частые вопросы',
+    addressTitle: 'Адрес мастерской',
+    phoneZaloLabel: 'Телефон / Zalo:',
+    mapsLink: 'Открыть маршрут в Google Maps',
+    mapIframeTitle: 'Карта мастерской HMWorkshop в Нячанге'
+  },
+  contact: {
+    badge: 'Свяжитесь с нами',
+    title: 'Расскажите нам о вашей идее',
+    subtitle:
+      'Мы всегда готовы выслушать и превратить вашу идею в уникальное изделие на 3D-принтере',
+    infoTitle: 'Контактная информация',
+    infoSubtitle:
+      'Свяжитесь с нами удобным способом для быстрой консультации:',
+    quickTitle: 'Быстрая связь',
+    quickDesc:
+      'Уже есть идея? Напишите или позвоните для консультации и расчёта цены!',
+    callNow: 'Позвонить',
+    quickFootnote:
+      'Процесс 3D-печати · Новые модели · Консультация и расчёт напрямую',
+    addressLabel: 'Адрес',
+    addressValue: 'Фыокдонг, Южный Нячанг, Кханьхоа',
+    phoneLabel: 'Телефон',
+    emailLabel: 'Email',
+    hoursLabel: 'Часы работы',
+    hoursWeekday: 'Пн – Пт: 9:00 – 18:00',
+    hoursWeekend: 'Сб – Вс: 9:00 – 17:00',
+    faqTitle: 'Частые вопросы',
+    faqSubtitle: 'Ответы на популярные вопросы клиентов',
+    faqs: [
+      {
+        q: 'Сколько времени занимает выполнение заказа?',
+        a: 'Срок зависит от сложности модели и обычно составляет от 3 до 14 рабочих дней.'
+      },
+      {
+        q: 'Можно ли заказать печать по своему проекту?',
+        a: 'Да! Мы принимаем индивидуальные заказы. Опишите идею или пришлите ссылку/файл — мы рассчитаем стоимость.'
+      },
+      {
+        q: 'Какие способы оплаты доступны?',
+        a: 'Банковский перевод, электронные кошельки или наличные при получении.'
+      },
+      {
+        q: 'Есть ли доставка по Вьетнаму?',
+        a: 'Да! Доставляем по всему Вьетнаму надёжными службами доставки по разумным тарифам.'
+      }
+    ]
+  },
+  feedbacks: {
+    title: 'Отзывы клиентов',
+    subtitle: 'Реальные фотографии и впечатления клиентов HMWorkshop.',
+    empty: 'Отзывов пока нет.',
+    photoWallTitle: 'Фото от клиентов',
+    photoWallSubtitle: 'Фотографии и сообщения после получения заказов.',
+    photosUnit: 'фото',
+    customerRole: 'Клиент HMWorkshop',
+    viewPhotos: 'Смотреть фото →',
+    modalPhotosUnit: 'фото'
+  },
+  loading: {
+    text: 'Загрузка...'
+  }
+}
+
+export type Dictionary = typeof vi
+
+const DICTIONARIES: Record<Locale, Dictionary> = { vi, ru }
+
+export function getDictionary(locale: Locale): Dictionary {
+  return DICTIONARIES[locale] ?? vi
+}

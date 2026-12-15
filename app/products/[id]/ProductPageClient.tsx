@@ -3,6 +3,7 @@
 import { Footer } from '@/components/footer'
 import { Header } from '@/components/header'
 import { ImagePopup } from '@/components/image-popup'
+import { useLocale } from '@/components/locale-provider'
 import { ProductCard } from '@/components/product-card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -51,6 +52,8 @@ export default function ProductPageClient({
   product,
   relatedProducts
 }: ProductPageClientProps) {
+  const { t } = useLocale()
+  const pd = t.productDetail
   const [copied, setCopied] = useState(false)
 
   const handleShare = async () => {
@@ -66,7 +69,7 @@ export default function ProductPageClient({
       document.body.removeChild(input)
     }
     setCopied(true)
-    toast.success('Đã copy đường dẫn thành công')
+    toast.success(pd.copySuccess)
     setTimeout(() => setCopied(false), 2000)
   }
 
@@ -154,14 +157,14 @@ export default function ProductPageClient({
             className='flex items-center gap-2 text-sm text-muted-foreground mb-8'
           >
             <Link href='/' className='hover:text-primary transition-colors'>
-              Trang chủ
+              {pd.home}
             </Link>
             <span aria-hidden='true'>/</span>
             <Link
               href='/products'
               className='hover:text-primary transition-colors'
             >
-              Sản phẩm
+              {pd.products}
             </Link>
             <span aria-hidden='true'>/</span>
             <span className='text-foreground' aria-current='page'>
@@ -173,7 +176,7 @@ export default function ProductPageClient({
           <Button variant='ghost' size='sm' className='mb-6' asChild>
             <Link href='/products'>
               <ArrowLeft className='w-4 h-4 mr-2' />
-              Quay lại danh sách
+              {pd.backToList}
             </Link>
           </Button>
 
@@ -208,7 +211,7 @@ export default function ProductPageClient({
                       variant='ghost'
                       size='icon'
                       onClick={handleShare}
-                      title={copied ? 'Đã copy link' : 'Copy link'}
+                      title={copied ? pd.copiedTitle : pd.copyTitle}
                       className='text-muted-foreground hover:text-primary rounded-full'
                     >
                       {copied ? (
@@ -255,10 +258,10 @@ export default function ProductPageClient({
               <div className='flex items-center justify-between py-2'>
                 <div className='flex items-center gap-3 text-muted-foreground'>
                   <Palette className='w-4 h-4' />
-                  <span>Màu sắc:</span>
+                  <span>{pd.colorLabel}</span>
                 </div>
                 <span className='font-semibold text-foreground'>
-                  Tùy chọn theo yêu cầu
+                  {pd.colorValue}
                 </span>
               </div>
 
@@ -273,7 +276,7 @@ export default function ProductPageClient({
                 >
                   <Link href='/contact'>
                     <MessageCircle className='w-5 h-5 mr-3' />
-                    Đặt hàng
+                    {pd.orderBtn}
                   </Link>
                 </Button>
 
@@ -283,7 +286,7 @@ export default function ProductPageClient({
                       <Box className='w-7 h-7 text-primary' />
                     </div>
                     <div className='text-[11px] uppercase tracking-widest text-muted-foreground font-bold'>
-                      Thiết kế riêng
+                      {pd.badgeCustom}
                     </div>
                   </div>
                   <div className='space-y-3'>
@@ -291,7 +294,7 @@ export default function ProductPageClient({
                       <Printer className='w-7 h-7 text-accent' />
                     </div>
                     <div className='text-[11px] uppercase tracking-widest text-muted-foreground font-bold'>
-                      In 3D chính xác
+                      {pd.badgePrecision}
                     </div>
                   </div>
                   <div className='space-y-3'>
@@ -299,7 +302,7 @@ export default function ProductPageClient({
                       <Shield className='w-7 h-7 text-foreground' />
                     </div>
                     <div className='text-[11px] uppercase tracking-widest text-muted-foreground font-bold'>
-                      Độc bản
+                      {pd.badgeUnique}
                     </div>
                   </div>
                 </div>
@@ -309,14 +312,14 @@ export default function ProductPageClient({
 
           {/* Related Products */}
           {relatedProducts.length > 0 && (
-            <section className='py-12' aria-label='Sản phẩm liên quan'>
+            <section className='py-12' aria-label={pd.relatedHeading}>
               <div className='space-y-8'>
                 <div className='text-center space-y-4'>
                   <h2 className='text-2xl lg:text-3xl font-bold text-foreground'>
-                    Sản phẩm liên quan
+                    {pd.relatedHeading}
                   </h2>
                   <p className='text-muted-foreground'>
-                    Các sản phẩm khác trong cùng danh mục
+                    {pd.relatedSubheading}
                   </p>
                 </div>
 
@@ -339,7 +342,7 @@ export default function ProductPageClient({
                     <Link
                       href={`/products?category=${product.category.toLowerCase()}`}
                     >
-                      Xem thêm trong {product.category}
+                      {pd.viewMoreIn} {product.category}
                     </Link>
                   </Button>
                 </div>

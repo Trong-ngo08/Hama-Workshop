@@ -4,6 +4,8 @@ import { Header } from '@/components/header'
 import { PrintQuoteCalculator } from '@/components/print-quote-calculator'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { formatKgLocale, getDictionary, type Locale } from '@/lib/i18n'
+import { getServerLocale } from '@/lib/i18n-server'
 import {
   formatKg,
   formatVnd,
@@ -77,6 +79,41 @@ const FAQS = [
   }
 ]
 
+const RU_FAQS = [
+  {
+    q: 'Где находится мастерская 3D-печати HMWorkshop в Нячанге?',
+    a: `Мастерская находится в районе Фыокдонг, Южный Нячанг, Кханьхоа (${BUSINESS.addressText}). Напишите или позвоните по номеру ${BUSINESS.phone} (есть Zalo) перед визитом, или оформите заказ онлайн с доставкой.`
+  },
+  {
+    q: 'Как рассчитывается стоимость 3D-печати на заказ?',
+    a: `Цена = вес пластика PETG × тариф + время печати × ${formatVnd(PRICE_PER_HOUR)} + фурнитура (если нужна), с округлением до 1.000đ. Тариф зависит от общего веса заказа. Вставьте ссылку с MakerWorld в калькулятор выше — цена появится сразу. Минимальный заказ — от ${formatVnd(MIN_ORDER)}. Для заказов от ${formatKgLocale(DEPOSIT.fromGrams, 'ru')} пластика предоплата всего ${DEPOSIT.percent}%. Доставка оплачивается отдельно.`
+  },
+  {
+    q: 'Можно ли заказать 3D-печать из Камрани, Ниньхоа или других районов Кханьхоа?',
+    a: `Да! Мы принимаем заказы по всей провинции Кханьхоа (${KHANH_HOA_AREAS.join(', ')}…) и доставляем по всему Вьетнаму. Узнайте цену по ссылке и напишите нам — готовое изделие отправим доставкой.`
+  },
+  {
+    q: 'Каким пластиком вы печатаете?',
+    a: 'Мы печатаем пластиком PETG: он прочный, гибкий и более термостойкий, чем PLA — подходит как для декора, так и для повседневных вещей. В наличии много цветов.'
+  },
+  {
+    q: 'Можно ли заказать печать, если у меня нет 3D-файла?',
+    a: 'Да. Вы можете выбрать бесплатную готовую модель на MakerWorld и прислать нам ссылку. Если у вас своя идея или фото-пример — напишите нам, мы подскажем решение.'
+  },
+  {
+    q: 'У модели несколько профилей (файлов печати) — какой выбрать?',
+    a: 'Выберите 1 профиль, который хотите напечатать — цена считается только за него, а не за все сразу. Если не знаете, какой выбрать, берите профиль с меткой «Рекомендуем» (самый популярный).'
+  },
+  {
+    q: 'Сколько времени занимает выполнение и доставка?',
+    a: 'Время печати каждой модели указано в калькуляторе. После подтверждения заказа мы сообщим точную дату готовности. В Нячанге можно забрать в мастерской, в другие города отправляем доставкой.'
+  },
+  {
+    q: 'Как происходит оплата?',
+    a: `Для заказов на печать требуется полная предоплата — после подтверждения сразу запускаем печать. Для заказов от ${formatKgLocale(DEPOSIT.fromGrams, 'ru')} пластика достаточно предоплаты ${DEPOSIT.percent}%.`
+  }
+]
+
 const faqJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -136,7 +173,15 @@ function StepNumber({ n }: { n: number }) {
   )
 }
 
-export default function CustomPrintGuidePage() {
+export default async function CustomPrintGuidePage() {
+  const locale: Locale = await getServerLocale()
+  const t = getDictionary(locale)
+  const cp = t.customPrint
+  const calc = t.calculator
+  const faqs = locale === 'ru' ? RU_FAQS : FAQS
+  const makerWorldUrl =
+    locale === 'ru' ? 'https://makerworld.com/en' : MAKERWORLD_URL
+
   return (
     <div className='min-h-screen relative overflow-hidden bg-background'>
       <Header />
@@ -146,16 +191,11 @@ export default function CustomPrintGuidePage() {
           <div className='text-center space-y-4 mb-10'>
             <Badge className='bg-primary text-primary-foreground'>
               <Printer className='w-3 h-3 mr-1' />
-              In 3D theo yêu cầu
+              {cp.badge}
             </Badge>
-            <h1 className='text-3xl lg:text-4xl font-bold'>
-              In 3D theo yêu cầu tại Nha Trang, Khánh Hòa
-            </h1>
+            <h1 className='text-3xl lg:text-4xl font-bold'>{cp.title}</h1>
             <p className='text-lg text-muted-foreground text-pretty'>
-              HMWorkshop là xưởng in 3D ở Nha Trang, nhận in mô hình, quà tặng,
-              đèn ngủ, đồ decor và đồ dùng theo mẫu bạn chọn. Chọn mẫu trên
-              MakerWorld, chọn profile in, xem giá ngay tại đây và nhắn tin cho
-              shop qua Messenger.
+              {cp.intro}
             </p>
           </div>
 
@@ -163,18 +203,15 @@ export default function CustomPrintGuidePage() {
             <li className='flex gap-4'>
               <StepNumber n={1} />
               <div className='space-y-3 min-w-0 flex-1'>
-                <h2 className='text-xl font-bold pt-1'>Tìm mẫu và copy link</h2>
-                <p className='text-muted-foreground'>
-                  Vào MakerWorld (trang chia sẻ mô hình in 3D miễn phí), tìm sản
-                  phẩm bạn muốn in rồi copy link trang mẫu đó.
-                </p>
+                <h2 className='text-xl font-bold pt-1'>{cp.step1Title}</h2>
+                <p className='text-muted-foreground'>{cp.step1Desc}</p>
                 <Button asChild size='sm' className='rounded-full'>
                   <a
-                    href={MAKERWORLD_URL}
+                    href={makerWorldUrl}
                     target='_blank'
                     rel='noopener noreferrer'
                   >
-                    Mở MakerWorld
+                    {cp.openMakerWorld}
                     <ExternalLink className='w-3 h-3' />
                   </a>
                 </Button>
@@ -184,57 +221,46 @@ export default function CustomPrintGuidePage() {
             <li className='flex gap-4'>
               <StepNumber n={2} />
               <div className='space-y-3 min-w-0 flex-1'>
-                <h2 className='text-xl font-bold pt-1'>
-                  Dán link để xem giá in
-                </h2>
-                <p className='text-muted-foreground'>
-                  Dán link mẫu MakerWorld vào ô bên dưới, giá in sẽ hiện ra
-                  ngay.
-                </p>
+                <h2 className='text-xl font-bold pt-1'>{cp.step2Title}</h2>
+                <p className='text-muted-foreground'>{cp.step2Desc}</p>
                 <PrintQuoteCalculator />
                 <div className='rounded-xl border border-border bg-muted/40 p-4 text-sm space-y-1'>
                   <p className='font-semibold text-foreground'>
-                    Giá in được tính gồm 3 phần:
+                    {cp.pricePartsTitle}
                   </p>
                   <ul className='list-disc pl-5 text-muted-foreground space-y-1'>
+                    <li>{cp.pricePart1}</li>
                     <li>
-                      Tiền nhựa: số gam nhựa PETG × giá nhựa theo bảng bên
-                      dưới.
-                    </li>
-                    <li>
-                      Tiền máy in:{' '}
+                      {cp.pricePart2Prefix}{' '}
                       <b className='text-foreground'>
-                        {formatVnd(PRICE_PER_HOUR)}/giờ
+                        {formatVnd(PRICE_PER_HOUR)}/{calc.perHourUnit}
                       </b>{' '}
-                      in, không đổi theo số lượng.
+                      {cp.pricePart2Suffix}
                     </li>
-                    <li>Phụ kiện (dây móc, clicker…) nếu có.</li>
+                    <li>{cp.pricePart3}</li>
                   </ul>
                   <p className='text-muted-foreground'>
-                    Tổng làm tròn đến 1.000đ. Ví dụ: mẫu dùng 100 g nhựa, in 5
-                    giờ = 100 × {formatVnd(PRICE_PER_GRAM)} + 5 ×{' '}
-                    {formatVnd(PRICE_PER_HOUR)} ={' '}
+                    {cp.priceExamplePrefix} 100 × {formatVnd(PRICE_PER_GRAM)} +
+                    5 × {formatVnd(PRICE_PER_HOUR)} ={' '}
                     {formatVnd(100 * PRICE_PER_GRAM + 5 * PRICE_PER_HOUR)}.
                   </p>
                   <p className='font-semibold text-foreground pt-2'>
-                    Giá nhựa theo tổng số nhựa của đơn:
+                    {cp.tierTitle}
                   </p>
                   <ul className='list-disc pl-5 text-muted-foreground space-y-1'>
-                    {[...GRAM_PRICE_TIERS].reverse().map((t, i, all) => (
-                      <li key={t.fromGrams}>
-                        {t.fromGrams === 0
-                          ? `Dưới ${formatKg(all[1].fromGrams)}`
-                          : `Từ ${formatKg(t.fromGrams)}`}{' '}
-                        nhựa:{' '}
-                        <b className='text-primary'>{formatVnd(t.price)}/gam</b>
+                    {[...GRAM_PRICE_TIERS].reverse().map((tier, _i, all) => (
+                      <li key={tier.fromGrams}>
+                        {tier.fromGrams === 0
+                          ? `${cp.tierUnderPrefix} ${formatKgLocale(all[1].fromGrams, locale)}`
+                          : `${cp.tierFromPrefix} ${formatKgLocale(tier.fromGrams, locale)}`}{' '}
+                        {cp.tierPlasticSuffix}{' '}
+                        <b className='text-primary'>
+                          {formatVnd(tier.price)}/{cp.perGramFull}
+                        </b>
                       </li>
                     ))}
                   </ul>
-                  <p className='text-muted-foreground'>
-                    Một giá nhựa áp cho toàn bộ số gram của đơn, tính theo tổng
-                    số nhựa của cả đơn kể cả khi bạn đặt nhiều mẫu hoặc nhiều
-                    sản phẩm.
-                  </p>
+                  <p className='text-muted-foreground'>{cp.tierFootnote}</p>
                 </div>
               </div>
             </li>
@@ -242,28 +268,24 @@ export default function CustomPrintGuidePage() {
             <li className='flex gap-4'>
               <StepNumber n={3} />
               <div className='space-y-3 min-w-0 flex-1'>
-                <h2 className='text-xl font-bold pt-1'>Chọn 1 profile in</h2>
-                <p className='text-muted-foreground'>
-                  Một mẫu trên MakerWorld thường có nhiều profile (file in): bản
-                  đầy đủ, bản thu nhỏ, từng chi tiết riêng… Mỗi profile có giá
-                  riêng trong bảng tính giá ở trên.
-                </p>
+                <h2 className='text-xl font-bold pt-1'>{cp.step3Title}</h2>
+                <p className='text-muted-foreground'>{cp.step3Desc}</p>
                 <ul className='list-disc pl-5 text-sm text-muted-foreground space-y-1.5'>
                   <li>
-                    Chọn <b className='text-foreground'>1 profile chuẩn</b> bạn
-                    muốn in. Giá tính theo profile bạn chọn,{' '}
-                    <b className='text-foreground'>không phải cộng tất cả</b>.
+                    {cp.step3Bullet1Before}{' '}
+                    <b className='text-foreground'>{cp.step3Bullet1Bold1}</b>{' '}
+                    {cp.step3Bullet1Mid}{' '}
+                    <b className='text-foreground'>{cp.step3Bullet1Bold2}</b>.
                   </li>
                   <li>
-                    Profile có nhãn{' '}
+                    {cp.step3Bullet2Before}{' '}
                     <span className='inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground'>
                       <Star className='w-3 h-3 fill-current' />
-                      Shop đề xuất
+                      {calc.recommendedBadge}
                     </span>{' '}
-                    là profile được nhiều người in và đánh giá tốt nhất. Nếu
-                    chưa biết chọn, hãy chọn profile này.
+                    {cp.step3Bullet2After}
                   </li>
-                  <li>Ghi lại tên profile để gửi cho shop ở bước sau.</li>
+                  <li>{cp.step3Bullet3}</li>
                 </ul>
               </div>
             </li>
@@ -271,79 +293,66 @@ export default function CustomPrintGuidePage() {
             <li className='flex gap-4'>
               <StepNumber n={4} />
               <div className='space-y-3 min-w-0 flex-1'>
-                <h2 className='text-xl font-bold pt-1'>Nhắn tin cho shop</h2>
-                <p className='text-muted-foreground'>
-                  Bấm nút bên dưới để mở Messenger nhắn tin cho shop, gửi link
-                  mẫu, tên profile và màu bạn muốn. Nhắn tin trực tiếp để nhận
-                  báo giá và ưu đãi thêm cho mẫu.
-                </p>
+                <h2 className='text-xl font-bold pt-1'>{cp.step4Title}</h2>
+                <p className='text-muted-foreground'>{cp.step4Desc}</p>
                 <FacebookOrderButton />
               </div>
             </li>
           </ol>
 
           <div className='mt-10 rounded-2xl border border-primary/30 bg-primary/5 p-5 space-y-4'>
-            <p className='font-bold text-foreground'>Lưu ý</p>
+            <p className='font-bold text-foreground'>{cp.notesTitle}</p>
             <ul className='list-disc pl-5 text-sm text-muted-foreground space-y-1.5'>
-              <li>Giá trên đã bao gồm in và gỡ sản phẩm thô.</li>
-              <li>
-                Chưa bao gồm xử lý chi tiết và lắp ghép với các mẫu có độ khó
-                cao.
-              </li>
-              <li>Chưa bao gồm phí ship.</li>
+              <li>{cp.note1}</li>
+              <li>{cp.note2}</li>
+              <li>{cp.note3}</li>
               <li className='font-semibold text-foreground'>
-                Khách hàng in theo yêu cầu cần thanh toán trước toàn bộ chi phí.
-                Đơn từ {formatKg(DEPOSIT.fromGrams)} nhựa chỉ cần cọc trước{' '}
-                {DEPOSIT.percent}%.
+                {cp.note4Prefix} {formatKgLocale(DEPOSIT.fromGrams, locale)}{' '}
+                {cp.note4Mid} {DEPOSIT.percent}%.
               </li>
             </ul>
             <FacebookOrderButton />
           </div>
 
           <section className='mt-14 space-y-4'>
-            <h2 className='text-2xl font-bold'>
-              Xưởng in 3D theo yêu cầu ở Nha Trang
-            </h2>
+            <h2 className='text-2xl font-bold'>{cp.workshopTitle}</h2>
             <p className='text-muted-foreground'>
-              HMWorkshop in trực tiếp tại xưởng ở {BUSINESS.addressText} bằng
-              máy in 3D Bambu Lab, nên bạn biết rõ giá từ đầu và nhận sản phẩm
-              đúng như mẫu. Khách ở Nha Trang có thể nhắn tin hẹn nhận tại
-              xưởng, khách ở tỉnh khác shop gửi giao hàng toàn quốc.
+              {cp.workshopP1Before}{' '}
+              {locale === 'ru' ? t.footer.address : BUSINESS.addressText}{' '}
+              {cp.workshopP1After}
             </p>
             <p className='text-muted-foreground'>
-              Shop nhận in 3D cho khách khắp Khánh Hòa:{' '}
-              {KHANH_HOA_AREAS.join(', ')}. Bạn đặt online, sản phẩm in xong
-              được gửi tận nơi.
+              {cp.workshopP2Prefix} {KHANH_HOA_AREAS.join(', ')}.{' '}
+              {cp.workshopP2Suffix}
             </p>
             <div className='grid gap-4 sm:grid-cols-3'>
               <div className='rounded-xl border border-border bg-card p-4 space-y-1'>
-                <h3 className='font-semibold'>Nhựa PETG bền</h3>
+                <h3 className='font-semibold'>{cp.feature1Title}</h3>
                 <p className='text-sm text-muted-foreground'>
-                  Dẻo dai, chịu nhiệt tốt hơn PLA, dùng được cả cho đồ dùng hằng
-                  ngày. Nhiều màu để chọn.
+                  {cp.feature1Desc}
                 </p>
               </div>
               <div className='rounded-xl border border-border bg-card p-4 space-y-1'>
-                <h3 className='font-semibold'>Giá minh bạch</h3>
+                <h3 className='font-semibold'>{cp.feature2Title}</h3>
                 <p className='text-sm text-muted-foreground'>
-                  Nhựa từ {formatVnd(GRAM_PRICE_TIERS[0].price)}/gam theo số
-                  lượng, máy in {formatVnd(PRICE_PER_HOUR)}/giờ. Dán link là thấy giá, không phải chờ báo giá.
+                  {cp.feature2Prefix} {formatVnd(GRAM_PRICE_TIERS[0].price)}/
+                  {cp.perGramFull} {cp.feature2Mid} {formatVnd(PRICE_PER_HOUR)}/
+                  {calc.perHourUnit}. {cp.feature2Suffix}
                 </p>
               </div>
               <div className='rounded-xl border border-border bg-card p-4 space-y-1'>
-                <h3 className='font-semibold'>In gì cũng được</h3>
+                <h3 className='font-semibold'>{cp.feature3Title}</h3>
                 <p className='text-sm text-muted-foreground'>
-                  Mô hình game, Minecraft, móc khóa, đèn ngủ, đồ decor, quà
-                  tặng, đồ cosplay và phụ kiện theo yêu cầu.
+                  {cp.feature3Desc}
                 </p>
               </div>
             </div>
           </section>
 
           <section className='mt-14 space-y-4'>
-            <h2 className='text-2xl font-bold'>Câu hỏi thường gặp</h2>
+            <h2 className='text-2xl font-bold'>{cp.faqTitle}</h2>
             <div className='space-y-3'>
-              {FAQS.map((f) => (
+              {faqs.map((f) => (
                 <details
                   key={f.q}
                   className='group rounded-xl border border-border bg-card p-4'
@@ -358,9 +367,11 @@ export default function CustomPrintGuidePage() {
           </section>
 
           <section className='mt-14 space-y-4'>
-            <h2 className='text-2xl font-bold'>Địa chỉ xưởng</h2>
+            <h2 className='text-2xl font-bold'>{cp.addressTitle}</h2>
             <p className='text-muted-foreground'>
-              {BUSINESS.name} – {BUSINESS.addressText}. Điện thoại/Zalo:{' '}
+              {BUSINESS.name} –{' '}
+              {locale === 'ru' ? t.footer.address : BUSINESS.addressText}.{' '}
+              {cp.phoneZaloLabel}{' '}
               <a
                 href={`tel:${BUSINESS.phone}`}
                 className='font-semibold text-foreground hover:text-primary'
@@ -374,11 +385,11 @@ export default function CustomPrintGuidePage() {
                 rel='noopener noreferrer'
                 className='font-semibold text-primary hover:underline'
               >
-                Xem đường đi trên Google Maps
+                {cp.mapsLink}
               </a>
             </p>
             <iframe
-              title='Bản đồ xưởng HMWorkshop tại Nha Trang'
+              title={cp.mapIframeTitle}
               src={`https://www.google.com/maps?q=${encodeURIComponent(MAP_QUERY)}&output=embed`}
               className='w-full h-72 rounded-xl border border-border'
               loading='lazy'
