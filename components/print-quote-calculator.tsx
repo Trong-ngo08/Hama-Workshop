@@ -148,14 +148,6 @@ function PriceSummary() {
               </tr>
             </tbody>
           </table>
-          <ul className='list-disc space-y-0.5 pl-4 text-muted-foreground'>
-            <li>{c.formulaNote}</li>
-            <li>{c.petgNote}</li>
-            <li>
-              {c.depositRulePrefix} {formatKgLocale(DEPOSIT.fromGrams, locale)}{' '}
-              {c.depositRuleMid} {DEPOSIT.percent}%.
-            </li>
-          </ul>
         </PopoverContent>
       </Popover>
     </div>
