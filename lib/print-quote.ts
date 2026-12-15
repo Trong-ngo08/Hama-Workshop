@@ -8,19 +8,18 @@
  * applies to every gram. Highest tier first.
  */
 export const GRAM_PRICE_TIERS = [
-  { fromGrams: 10000, price: 500 },
   { fromGrams: 5000, price: 600 },
-  { fromGrams: 3000, price: 700 },
   { fromGrams: 1000, price: 800 },
-  { fromGrams: 0, price: 1000 }
+  { fromGrams: 200, price: 1000 },
+  { fromGrams: 0, price: 1500 }
 ] as const
 
-/** Plastic price per gram for orders under the first tier. */
-export const PRICE_PER_GRAM = 1000
+/** Plastic price per gram for orders under the first tier (< 200 g). */
+export const PRICE_PER_GRAM = 1500
 /** Machine time, the same at any order size. */
 export const PRICE_PER_HOUR = 8000
-/** Smallest custom print order the shop accepts. */
-export const MIN_ORDER = 100000
+/** No minimum order floor; small orders under 200 g use the retail tier instead. */
+export const MIN_ORDER = 0
 
 export const PETG_DENSITY = 1.27 // g/cm³
 
@@ -100,8 +99,11 @@ export function gramPrice(grams: number): number {
   return (GRAM_PRICE_TIERS.find((t) => grams >= t.fromGrams) ?? GRAM_PRICE_TIERS[GRAM_PRICE_TIERS.length - 1]).price
 }
 
-/** "1 kg", "5 kg" — tier thresholds as customers read them. */
-export const formatKg = (grams: number) => `${formatNumber(grams / 1000)} kg`
+/** "200 g", "1 kg", "5 kg" — tier thresholds as customers read them. */
+export const formatKg = (grams: number) =>
+  grams < 1000
+    ? `${formatNumber(grams)} g`
+    : `${formatNumber(grams / 1000)} kg`
 
 /**
  * Price of an order: plastic at the tier price of the order's total grams,
@@ -116,7 +118,7 @@ export function quote(grams: number, hours: number, accessories = 0) {
   const final = Math.round(subtotal / 1000) * 1000
   const deposit =
     grams >= DEPOSIT.fromGrams ? (final * DEPOSIT.percent) / 100 : 0
-  const belowMinimum = final < MIN_ORDER
+  const belowMinimum = MIN_ORDER > 0 && final < MIN_ORDER
   return {
     pricePerGram,
     materialCost,

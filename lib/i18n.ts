@@ -10,7 +10,14 @@ export function normalizeLocale(value?: string | null): Locale {
 }
 
 export function formatKgLocale(grams: number, locale: Locale): string {
-  const num = (grams / 1000).toLocaleString(locale === 'ru' ? 'ru-RU' : 'vi-VN', {
+  const numberLocale = locale === 'ru' ? 'ru-RU' : 'vi-VN'
+  if (grams < 1000) {
+    const num = grams.toLocaleString(numberLocale, {
+      maximumFractionDigits: 0
+    })
+    return locale === 'ru' ? `${num} г` : `${num} g`
+  }
+  const num = (grams / 1000).toLocaleString(numberLocale, {
     maximumFractionDigits: 1
   })
   return locale === 'ru' ? `${num} кг` : `${num} kg`

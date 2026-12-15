@@ -9,7 +9,6 @@ import { getServerLocale } from '@/lib/i18n-server'
 import {
   formatKg,
   formatVnd,
-  MIN_ORDER,
   PRICE_PER_GRAM,
   PRICE_PER_HOUR,
   GRAM_PRICE_TIERS,
@@ -51,7 +50,7 @@ const FAQS = [
   },
   {
     q: 'Giá in 3D theo yêu cầu được tính thế nào?',
-    a: `Giá = số gam nhựa × giá nhựa + số giờ in × ${formatVnd(PRICE_PER_HOUR)} + phụ kiện (nếu có), làm tròn đến 1.000đ. Giá nhựa tính theo tổng số nhựa của cả đơn: ${GRAM_PRICE_TEXT}. Dán link mẫu MakerWorld vào bảng tính giá ở trên là thấy giá ngay. Shop nhận đơn in theo yêu cầu từ ${formatVnd(MIN_ORDER)}. Đơn từ ${formatKg(DEPOSIT.fromGrams)} nhựa chỉ cần cọc ${DEPOSIT.percent}%. Phí ship tính riêng.`
+    a: `Giá = số gam nhựa × giá nhựa + số giờ in × ${formatVnd(PRICE_PER_HOUR)} + phụ kiện (nếu có), làm tròn đến 1.000đ. Giá nhựa tính theo tổng số nhựa của cả đơn: ${GRAM_PRICE_TEXT}. Dán link mẫu MakerWorld vào bảng tính giá ở trên là thấy giá ngay. Không yêu cầu giá trị đơn tối thiểu. Đơn từ ${formatKg(DEPOSIT.fromGrams)} nhựa chỉ cần cọc ${DEPOSIT.percent}%. Phí ship tính riêng.`
   },
   {
     q: 'Ở Cam Ranh, Ninh Hòa hay nơi khác trong Khánh Hòa có đặt in 3D được không?',
@@ -86,7 +85,7 @@ const RU_FAQS = [
   },
   {
     q: 'Как рассчитывается стоимость 3D-печати на заказ?',
-    a: `Цена = вес пластика PETG × тариф + время печати × ${formatVnd(PRICE_PER_HOUR)} + фурнитура (если нужна), с округлением до 1.000đ. Тариф зависит от общего веса заказа. Вставьте ссылку с MakerWorld в калькулятор выше — цена появится сразу. Минимальный заказ — от ${formatVnd(MIN_ORDER)}. Для заказов от ${formatKgLocale(DEPOSIT.fromGrams, 'ru')} пластика предоплата всего ${DEPOSIT.percent}%. Доставка оплачивается отдельно.`
+    a: `Цена = вес пластика PETG × тариф + время печати × ${formatVnd(PRICE_PER_HOUR)} + фурнитура (если нужна), с округлением до 1.000đ. Тариф зависит от общего веса заказа. Вставьте ссылку с MakerWorld в калькулятор выше — цена появится сразу. Без минимальной суммы заказа. Для заказов от ${formatKgLocale(DEPOSIT.fromGrams, 'ru')} пластика предоплата всего ${DEPOSIT.percent}%. Доставка оплачивается отдельно.`
   },
   {
     q: 'Можно ли заказать 3D-печать из Камрани, Ниньхоа или других районов Кханьхоа?',
@@ -144,8 +143,8 @@ const serviceJsonLd = {
   offers: {
     '@type': 'Offer',
     priceCurrency: 'VND',
-    price: MIN_ORDER,
-    description: `Đơn in theo yêu cầu từ ${formatVnd(MIN_ORDER)}`
+    price: GRAM_PRICE_TIERS[0].price,
+    description: `Giá nhựa từ ${formatVnd(GRAM_PRICE_TIERS[0].price)}/gam, không yêu cầu đơn tối thiểu`
   }
 }
 
