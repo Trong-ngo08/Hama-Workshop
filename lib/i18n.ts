@@ -9,6 +9,34 @@ export function normalizeLocale(value?: string | null): Locale {
   return 'vi'
 }
 
+/**
+ * Picks 'ru' when a first-time visitor's browser prefers Russian over Vietnamese
+ * (respecting `q=` weights); falls back to 'vi' for Vietnamese users and bots.
+ */
+export function detectLocaleFromAcceptLanguage(
+  acceptLanguage?: string | null
+): Locale {
+  if (!acceptLanguage) return DEFAULT_LOCALE
+
+  const ranked = acceptLanguage
+    .split(',')
+    .map((part) => {
+      const [rawTag, ...params] = part.trim().toLowerCase().split(';')
+      const qParam = params.find((p) => p.trim().startsWith('q='))
+      const q = qParam ? Number.parseFloat(qParam.trim().slice(2)) : 1
+      return { tag: rawTag, q: Number.isFinite(q) ? q : 0 }
+    })
+    .filter((entry) => entry.tag && entry.q > 0)
+    .sort((a, b) => b.q - a.q)
+
+  for (const { tag } of ranked) {
+    if (tag === 'vi' || tag.startsWith('vi-')) return 'vi'
+    if (tag === 'ru' || tag.startsWith('ru-')) return 'ru'
+  }
+
+  return DEFAULT_LOCALE
+}
+
 export function formatKgLocale(grams: number, locale: Locale): string {
   const numberLocale = locale === 'ru' ? 'ru-RU' : 'vi-VN'
   if (grams < 1000) {
