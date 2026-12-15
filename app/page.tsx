@@ -22,10 +22,18 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  alternates: { canonical: '/' },
+  alternates: {
+    canonical: '/',
+    languages: {
+      vi: '/',
+      ru: '/ru',
+      'x-default': '/'
+    }
+  },
   openGraph: {
     type: 'website',
     locale: 'vi_VN',
+    alternateLocale: ['ru_RU'],
     url: '/',
     siteName: 'HMWorkshop',
     title: 'In 3D Nha Trang, Khánh Hòa theo yêu cầu | HMWorkshop',

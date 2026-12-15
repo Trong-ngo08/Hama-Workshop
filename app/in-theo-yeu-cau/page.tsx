@@ -30,10 +30,18 @@ export const metadata: Metadata = {
     absolute: 'In 3D Nha Trang, Khánh Hòa theo yêu cầu – Bảng giá | HMWorkshop'
   },
   description: `Dịch vụ in 3D theo yêu cầu tại Nha Trang, Khánh Hòa bằng nhựa PETG. Giá nhựa từ ${formatVnd(GRAM_PRICE_TIERS[0].price)}/gam, giờ máy ${formatVnd(PRICE_PER_HOUR)}/giờ, dán link MakerWorld xem giá ngay, giao toàn quốc.`,
-  alternates: { canonical: '/in-theo-yeu-cau' },
+  alternates: {
+    canonical: '/in-theo-yeu-cau',
+    languages: {
+      vi: '/in-theo-yeu-cau',
+      ru: '/ru',
+      'x-default': '/in-theo-yeu-cau'
+    }
+  },
   openGraph: {
     type: 'website',
     locale: 'vi_VN',
+    alternateLocale: ['ru_RU'],
     url: '/in-theo-yeu-cau',
     siteName: 'HMWorkshop',
     title: 'In 3D Nha Trang, Khánh Hòa theo yêu cầu – Bảng giá | HMWorkshop',

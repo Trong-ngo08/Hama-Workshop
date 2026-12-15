@@ -68,6 +68,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'vi_VN',
+    alternateLocale: ['ru_RU'],
     siteName: 'HMWorkshop',
     title: 'In 3D Nha Trang, Khánh Hòa theo yêu cầu | HMWorkshop',
     description:

@@ -27,7 +27,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: BASE_URL,
       lastModified: new Date(),
       changeFrequency: 'daily',
-      priority: 1
+      priority: 1,
+      alternates: {
+        languages: {
+          vi: BASE_URL,
+          ru: `${BASE_URL}/ru`
+        }
+      }
+    },
+    {
+      url: `${BASE_URL}/ru`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.95,
+      alternates: {
+        languages: {
+          vi: BASE_URL,
+          ru: `${BASE_URL}/ru`
+        }
+      }
     },
     {
       url: `${BASE_URL}/products`,

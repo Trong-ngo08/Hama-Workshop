@@ -43,17 +43,23 @@ export const localBusinessJsonLd = {
   '@type': 'LocalBusiness',
   '@id': `${SITE_URL}/#business`,
   name: BUSINESS.name,
-  alternateName: 'HMWorkshop – In 3D Nha Trang',
+  alternateName: [
+    'HMWorkshop – In 3D Nha Trang',
+    'HMWorkshop – 3D-печать Нячанг'
+  ],
   description:
-    'Xưởng in 3D theo yêu cầu tại Nha Trang, Khánh Hòa: mô hình, quà tặng, móc khóa, đèn ngủ, decor in bằng nhựa PETG.',
+    'Xưởng in 3D theo yêu cầu tại Nha Trang, Khánh Hòa: mô hình, quà tặng, móc khóa, đèn ngủ, decor in bằng nhựa PETG. 3D-печать на заказ в Нячанге.',
   url: SITE_URL,
   hasMap: MAP_URL,
+  availableLanguage: ['Vietnamese', 'Russian'],
   knowsAbout: [
     'In 3D',
     'In 3D theo yêu cầu',
     'In mô hình 3D',
     'Nhựa PETG',
-    'Quà tặng cá nhân hóa'
+    'Quà tặng cá nhân hóa',
+    '3D-печать Нячанг',
+    '3D-печать на заказ Вьетнам'
   ],
   makesOffer: {
     '@type': 'Offer',
@@ -73,6 +79,7 @@ export const localBusinessJsonLd = {
   },
   areaServed: [
     ...KHANH_HOA_AREAS.map((name) => ({ '@type': 'City', name })),
+    { '@type': 'City', name: 'Нячанг' },
     { '@type': 'State', name: 'Khánh Hòa' },
     { '@type': 'Country', name: 'Việt Nam' }
   ],
@@ -99,8 +106,12 @@ export const websiteJsonLd = {
   '@type': 'WebSite',
   '@id': `${SITE_URL}/#website`,
   name: BUSINESS.name,
-  alternateName: ['HM Workshop', 'HMWorkshop In 3D Nha Trang'],
+  alternateName: [
+    'HM Workshop',
+    'HMWorkshop In 3D Nha Trang',
+    'HMWorkshop 3D-печать Нячанг'
+  ],
   url: SITE_URL,
-  inLanguage: 'vi-VN',
+  inLanguage: ['vi-VN', 'ru-RU'],
   publisher: { '@id': `${SITE_URL}/#business` }
 }
