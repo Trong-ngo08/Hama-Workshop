@@ -177,7 +177,9 @@ const vi = {
     depositCalloutSuffix: ', phần còn lại thanh toán khi nhận hàng.',
     minOrderPrefix: 'Shop nhận in theo yêu cầu từ',
     minOrderMid: ', nên bạn cần đặt ít nhất',
-    minOrderItems: 'sản phẩm này'
+    minOrderItems: 'sản phẩm này',
+    fullPrepayUnder200g:
+      'Đơn dưới 200 g nhựa cần thanh toán trước 100% chi phí trước khi in.'
   },
   products: {
     headingLine1: 'Bộ sưu tập',
@@ -495,7 +497,9 @@ const ru: typeof vi = {
     depositCalloutSuffix: ', остаток — при получении.',
     minOrderPrefix: 'Минимальный заказ на печать — от',
     minOrderMid: ', поэтому нужно заказать минимум',
-    minOrderItems: 'шт. этой модели'
+    minOrderItems: 'шт. этой модели',
+    fullPrepayUnder200g:
+      'Для заказов до 200 г пластика требуется 100% предоплата перед печатью.'
   },
   products: {
     headingLine1: 'Коллекция',

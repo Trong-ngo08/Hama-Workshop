@@ -184,6 +184,7 @@ function QuoteBreakdown({
   const c = t.calculator
   const price = orderQuote(grams, hours, quantity)
   const unit = quote(grams, hours)
+  const totalGrams = grams * quantity
   const times = quantity > 1 ? `${quantity} × ` : ''
   return (
     <>
@@ -227,6 +228,11 @@ function QuoteBreakdown({
             {DEPOSIT.percent}% ({formatVnd(price.deposit)})
           </b>
           {c.depositCalloutSuffix}
+        </p>
+      )}
+      {totalGrams > 0 && totalGrams < 200 && (
+        <p className='rounded-lg bg-amber-500/10 px-2 py-1.5 text-xs text-amber-800 dark:text-amber-300'>
+          {c.fullPrepayUnder200g}
         </p>
       )}
       {price.belowMinimum && (
