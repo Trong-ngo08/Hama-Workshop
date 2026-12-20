@@ -1,17 +1,19 @@
-export type Locale = 'vi' | 'ru'
+export type Locale = 'vi' | 'en' | 'ru'
 
 export const DEFAULT_LOCALE: Locale = 'vi'
 export const LOCALE_COOKIE = 'hmw_locale'
-export const SUPPORTED_LOCALES: readonly Locale[] = ['vi', 'ru'] as const
+export const SUPPORTED_LOCALES: readonly Locale[] = ['vi', 'en', 'ru'] as const
 
 export function normalizeLocale(value?: string | null): Locale {
+  if (value === 'en') return 'en'
   if (value === 'ru') return 'ru'
   return 'vi'
 }
 
 /**
- * Picks 'ru' when a first-time visitor's browser prefers Russian over Vietnamese
- * (respecting `q=` weights); falls back to 'vi' for Vietnamese users and bots.
+ * Picks 'en' or 'ru' when a first-time visitor's browser prefers English or
+ * Russian over Vietnamese (respecting `q=` weights); falls back to 'vi' for
+ * Vietnamese users and search bots.
  */
 export function detectLocaleFromAcceptLanguage(
   acceptLanguage?: string | null
@@ -32,13 +34,15 @@ export function detectLocaleFromAcceptLanguage(
   for (const { tag } of ranked) {
     if (tag === 'vi' || tag.startsWith('vi-')) return 'vi'
     if (tag === 'ru' || tag.startsWith('ru-')) return 'ru'
+    if (tag === 'en' || tag.startsWith('en-')) return 'en'
   }
 
   return DEFAULT_LOCALE
 }
 
 export function formatKgLocale(grams: number, locale: Locale): string {
-  const numberLocale = locale === 'ru' ? 'ru-RU' : 'vi-VN'
+  const numberLocale =
+    locale === 'ru' ? 'ru-RU' : locale === 'en' ? 'en-US' : 'vi-VN'
   if (grams < 1000) {
     const num = grams.toLocaleString(numberLocale, {
       maximumFractionDigits: 0
@@ -59,6 +63,10 @@ export function formatDurationLocale(hours: number, locale: Locale): string {
     if (h === 0) return `${m} мин`
     return m === 0 ? `${h} ч` : `${h} ч ${m} мин`
   }
+  if (locale === 'en') {
+    if (h === 0) return `${m} min`
+    return m === 0 ? `${h} h` : `${h} h ${m} min`
+  }
   if (h === 0) return `${m} phút`
   return m === 0 ? `${h} giờ` : `${h} giờ ${m} phút`
 }
@@ -67,6 +75,7 @@ const vi = {
   langSwitcher: {
     ariaLabel: 'Chuyển ngôn ngữ',
     viLabel: 'Tiếng Việt',
+    enLabel: 'English',
     ruLabel: 'Русский'
   },
   theme: {
@@ -387,6 +396,7 @@ const ru: typeof vi = {
   langSwitcher: {
     ariaLabel: 'Переключить язык',
     viLabel: 'Tiếng Việt',
+    enLabel: 'English',
     ruLabel: 'Русский'
   },
   theme: {
@@ -700,9 +710,326 @@ const ru: typeof vi = {
   }
 }
 
+const en: typeof vi = {
+  langSwitcher: {
+    ariaLabel: 'Switch language',
+    viLabel: 'Tiếng Việt',
+    enLabel: 'English',
+    ruLabel: 'Русский'
+  },
+  theme: {
+    toLight: 'Switch to light mode',
+    toDark: 'Switch to dark mode',
+    lightTitle: 'Light mode',
+    darkTitle: 'Dark mode'
+  },
+  header: {
+    home: 'Home',
+    products: 'Products',
+    feedbacks: 'Reviews',
+    gacha: 'Gacha',
+    contact: 'Contact',
+    customPrint: 'Custom 3D Print'
+  },
+  footer: {
+    tagline:
+      'Custom 3D printing workshop in Nha Trang, Vietnam. Gifts, night lamps, decor and any custom idea brought to life.',
+    productsHeading: 'Products',
+    collection: 'Collection',
+    customOrder: 'Custom 3D Print',
+    brandHeading: 'Workshop',
+    contact: 'Contact',
+    connectHeading: 'Connect',
+    address: 'Phuoc Dong, South Nha Trang, Khanh Hoa',
+    facebookLink: 'HMWorkshop on Facebook',
+    copyright:
+      '© 2025 HMWorkshop. Crafting one-of-a-kind pieces for unique people.'
+  },
+  floatingContact: {
+    dialogLabel: 'Chat with HMWorkshop on Messenger',
+    messengerSubtitle: 'Chat via Messenger',
+    closeChat: 'Close chat',
+    greeting: 'Hi! How can HMWorkshop help you today?',
+    quickReplies: [
+      'I want a quote for custom 3D printing',
+      'Are ready-made models in stock?',
+      'Help me choose filament colors'
+    ],
+    inputPlaceholder: 'Type a message...',
+    inputAriaLabel: 'Message',
+    sendAriaLabel: 'Send via Messenger',
+    footerNote: 'Your message will open in Messenger to send to the shop.',
+    zaloAria: 'Chat on Zalo',
+    zaloLabel: 'Chat on Zalo',
+    messengerAria: 'Chat on Messenger',
+    messengerLabel: 'Messenger'
+  },
+  orderButton: {
+    message: 'Message us'
+  },
+  home: {
+    locationBadge: 'Custom 3D printing workshop in Nha Trang',
+    heroTitleLine1: 'Custom 3D Printing',
+    heroTitleLine2: '× Workshop in Nha Trang',
+    heroDescription:
+      'Custom 3D printing studio in Nha Trang, Vietnam: figurines, gifts, keychains, night lamps and decor printed in durable PETG.',
+    heroPrimaryCta: 'Browse products',
+    featuredHeading: 'Ready-made models',
+    featuredDesc:
+      'Every piece is printed to order — customizable colors, sizes and personal touches.',
+    viewAll: 'View all',
+    marquee: [
+      '3D PRINTING',
+      'NHA TRANG',
+      'PERSONALIZED',
+      'ONE OF A KIND',
+      'NOT MASS-PRODUCED',
+      'HMWorkshop',
+      'CUSTOM MADE',
+      'MEANINGFUL GIFTS',
+      'FINE FINISH'
+    ]
+  },
+  calculator: {
+    title: 'Instant print price calculator',
+    subtitle: 'Paste a MakerWorld link or enter filament weight and print time',
+    tabAriaLabel: 'Pricing method',
+    tabLink: 'MakerWorld link',
+    tabManual: 'Manual weight & time',
+    plasticLabel: 'Filament (g)',
+    plasticPlaceholder: 'e.g. 250',
+    hoursLabel: 'Hours',
+    hoursPlaceholder: 'e.g. 5',
+    minutesLabel: 'Minutes',
+    minutesPlaceholder: 'e.g. 30',
+    quantityLabel: 'Qty',
+    quantityShort: 'Qty',
+    quantityTitle: 'Number of copies of the same model',
+    estimatedPrice: 'Estimated print price',
+    piecesUnit: 'pcs',
+    slicerHint:
+      'Use filament grams and print time from your slicer (Bambu Studio, Orca…), calculated for PETG.',
+    linkAriaLabel: 'MakerWorld model URL',
+    linkPlaceholder: 'https://makerworld.com/en/models/...',
+    calculateBtn: 'Calculate',
+    fetchError: 'Could not load model data from MakerWorld.',
+    printFilesSuffix: 'profiles',
+    resetTitle: 'Calculate another model',
+    recommendedBadge: 'Recommended',
+    mostPrintedPrefix: 'Most printed',
+    printsUnit: 'prints',
+    profileNoticeBold:
+      'Pick 1 print profile you want — price is for that profile only, NOT all profiles combined.',
+    convertedPrefix: 'Converted from',
+    convertedSuffix: 'to PETG.',
+    postProcessingNote:
+      'Extra post-processing may apply if requested. Multi-item orders use the combined filament weight tier.',
+    ctaNote:
+      'Message us directly for an exact quote and extra discounts on your order.',
+    priceFromPrefix: 'Printing from',
+    priceFromSuffix: 'filament',
+    shippingExcluded: 'Shipping not included.',
+    detailsBtn: 'Details',
+    priceTableTitle: '3D Printing Price Table',
+    colTotalPlastic: 'Total order filament',
+    colPlasticPrice: 'Filament rate',
+    underPrefix: 'Under',
+    fromPrefix: 'From',
+    machineHourLabel: 'Printer time',
+    perHourUnit: 'h',
+    perGramUnit: 'g',
+    formulaNote: 'Price = filament + print time, rounded to 1,000đ.',
+    petgNote: 'PETG filament.',
+    depositRulePrefix: 'Orders from',
+    depositRuleMid: 'filament require only a',
+    breakdownPlastic: 'Filament:',
+    breakdownPrint: 'Print time:',
+    breakdownHoursUnit: 'h',
+    breakdownTotal: 'Total',
+    breakdownRounded: '(rounded)',
+    breakdownEach: 'Approx. per item',
+    depositCalloutPrefix: 'Orders from',
+    depositCalloutMid: 'filament only need a',
+    depositCalloutSuffix: ' deposit, pay the rest on delivery.',
+    minOrderPrefix: 'Minimum custom order is',
+    minOrderMid: ', so you need at least',
+    minOrderItems: 'pcs of this item',
+    fullPrepayUnder200g:
+      'Orders under 200 g require 100% upfront payment before printing.'
+  },
+  products: {
+    headingLine1: 'Unique',
+    headingLine2: 'Collection',
+    subtitle:
+      'Precise 3D-printed layers and careful finishing. Every model can be customized to make it yours.',
+    countSuffix: 'products',
+    pagePrefix: 'Page',
+    noProductsCount: 'No products',
+    prevPage: 'Prev',
+    nextPage: 'Next',
+    emptyTitle: 'No results',
+    emptyDesc: 'No products matched your current filter.',
+    viewAllBtn: 'View all products',
+    searchPlaceholder: 'Search products...',
+    categoriesHeading: 'Categories',
+    resetFilters: 'Reset',
+    filterBtn: 'Filters',
+    filterSheetTitle: 'Filter products',
+    viewDetails: 'View details',
+    outOfStock: 'Out of stock',
+    secondImageAlt: 'photo 2'
+  },
+  productDetail: {
+    home: 'Home',
+    products: 'Products',
+    backToList: 'Back to catalog',
+    copySuccess: 'Link copied to clipboard',
+    copiedTitle: 'Copied',
+    copyTitle: 'Copy link',
+    colorLabel: 'Color:',
+    colorValue: 'Customizable on request',
+    orderBtn: 'Order now',
+    badgeCustom: 'Custom made',
+    badgePrecision: 'Precision 3D print',
+    badgeUnique: 'One of a kind',
+    relatedHeading: 'Related products',
+    relatedSubheading: 'More items in this category',
+    viewMoreIn: 'See more in',
+    notFoundTitle: 'Product not found',
+    notFoundDesc: 'The product you are looking for does not exist or was removed.',
+    viewAllProducts: 'View all products',
+    backHome: 'Back to home'
+  },
+  customPrint: {
+    badge: 'Custom 3D Printing',
+    title: 'Custom 3D Printing in Nha Trang, Khanh Hoa',
+    intro:
+      'HMWorkshop is a 3D printing studio in Nha Trang for figurines, gifts, night lamps, decor and practical parts. Pick a model on MakerWorld, check the price right here, and message us on Messenger.',
+    step1Title: 'Find a model & copy the link',
+    step1Desc:
+      'Browse MakerWorld (a free 3D model library), find what you want to print, and copy the model page URL.',
+    openMakerWorld: 'Open MakerWorld',
+    step2Title: 'Paste the link to see the price',
+    step2Desc:
+      'Paste your MakerWorld link below to get an instant price estimate.',
+    pricePartsTitle: 'Print pricing has 3 parts:',
+    pricePart1: 'Filament: PETG grams × tier rate from the table below.',
+    pricePart2Prefix: 'Printer time:',
+    pricePart2Suffix: 'fixed regardless of quantity.',
+    pricePart3: 'Accessories (keychain cords, clicker switches…) if needed.',
+    priceExamplePrefix:
+      'Total is rounded to 1,000đ. Example: 100 g filament, 5 h print =',
+    tierTitle: 'Filament rate by total order weight:',
+    tierUnderPrefix: 'Under',
+    tierFromPrefix: 'From',
+    tierPlasticSuffix: 'filament:',
+    perGramFull: 'g',
+    tierFootnote:
+      'One rate applies to the entire order weight, even when combining multiple models or items.',
+    step3Title: 'Choose 1 print profile',
+    step3Desc:
+      'A MakerWorld model often includes several print profiles (full version, mini version, separate parts…). Each profile has its own price above.',
+    step3Bullet1Before: 'Pick',
+    step3Bullet1Bold1: '1 print profile',
+    step3Bullet1Mid: 'you want. You only pay for that profile,',
+    step3Bullet1Bold2: 'not all of them combined',
+    step3Bullet2Before: 'The profile labeled',
+    step3Bullet2After:
+      'is the most printed and highest-rated. If unsure, choose this one.',
+    step3Bullet3: 'Note the profile name to send to us in the next step.',
+    step4Title: 'Message the workshop',
+    step4Desc:
+      'Click below to message us on Messenger with your model link, profile name and preferred colors for final confirmation and discounts.',
+    notesTitle: 'Good to know',
+    note1: 'Price includes 3D printing and basic support removal.',
+    note2: 'Detailed post-processing and complex assembly are quoted separately.',
+    note3: 'Shipping is charged separately.',
+    note4Prefix:
+      'Custom orders require full upfront payment. Orders from',
+    note4Mid: 'filament only need a',
+    workshopTitle: '3D Printing Workshop in Nha Trang',
+    workshopP1Before: 'HMWorkshop prints in-house at',
+    workshopP1After:
+      'on Bambu Lab 3D printers for transparent pricing and reliable quality. Local pickup in Nha Trang or nationwide shipping across Vietnam.',
+    workshopP2Prefix: 'Serving all of Khanh Hoa:',
+    workshopP2Suffix: 'Order online and have your prints delivered to your door.',
+    feature1Title: 'Durable PETG',
+    feature1Desc:
+      'Stronger and more heat-resistant than PLA — ideal for Nha Trang weather and everyday items. Many colors available.',
+    feature2Title: 'Transparent pricing',
+    feature2Prefix: 'Filament from',
+    feature2Mid: 'by weight, printer time',
+    feature2Suffix: 'Paste a link for an instant quote — no waiting.',
+    feature3Title: 'Print almost anything',
+    feature3Desc:
+      'Game figurines, Minecraft models, keychains, night lamps, decor, custom gifts, cosplay props and useful parts.',
+    faqTitle: 'Frequently Asked Questions',
+    addressTitle: 'Workshop Location',
+    phoneZaloLabel: 'Phone / Zalo:',
+    mapsLink: 'Open directions in Google Maps',
+    mapIframeTitle: 'HMWorkshop location map in Nha Trang'
+  },
+  contact: {
+    badge: 'Contact us',
+    title: 'Tell us about your idea',
+    subtitle:
+      'We are ready to listen and turn your idea into a custom 3D-printed piece',
+    infoTitle: 'Contact information',
+    infoSubtitle:
+      'Reach out directly through any channel below for the fastest reply:',
+    quickTitle: 'Quick contact',
+    quickDesc:
+      'Already have a model or idea? Contact us now for advice and a quote!',
+    callNow: 'Call now',
+    quickFootnote:
+      '3D printing process · Latest models · Direct consultation & quotes',
+    addressLabel: 'Address',
+    addressValue: 'Phuoc Dong, South Nha Trang, Khanh Hoa',
+    phoneLabel: 'Phone',
+    emailLabel: 'Email',
+    hoursLabel: 'Opening hours',
+    hoursWeekday: 'Mon – Fri: 9:00 – 18:00',
+    hoursWeekend: 'Sat – Sun: 9:00 – 17:00',
+    faqTitle: 'Frequently Asked Questions',
+    faqSubtitle: 'Common questions from our customers',
+    faqs: [
+      {
+        q: 'How long does an order take?',
+        a: 'Turnaround depends on model size and complexity, typically 3–14 business days.'
+      },
+      {
+        q: 'Do you accept custom 3D printing orders?',
+        a: 'Yes! Share your MakerWorld link, STL/3MF file, or idea and we will quote it for you.'
+      },
+      {
+        q: 'What payment methods do you accept?',
+        a: 'Bank transfer, e-wallets, or cash on delivery (where applicable).'
+      },
+      {
+        q: 'Do you ship nationwide in Vietnam?',
+        a: 'Yes! We ship across Vietnam via reliable couriers at reasonable rates.'
+      }
+    ]
+  },
+  feedbacks: {
+    title: 'Customer Reviews',
+    subtitle: 'Real photos and feedback from HMWorkshop customers.',
+    empty: 'No reviews yet.',
+    photoWallTitle: 'Customer Photos',
+    photoWallSubtitle: 'Photos and messages shared after receiving orders.',
+    photosUnit: 'photos',
+    customerRole: 'HMWorkshop Customer',
+    viewPhotos: 'View photos →',
+    modalPhotosUnit: 'photos'
+  },
+  loading: {
+    text: 'Loading...'
+  }
+}
+
 export type Dictionary = typeof vi
 
-const DICTIONARIES: Record<Locale, Dictionary> = { vi, ru }
+const DICTIONARIES: Record<Locale, Dictionary> = { vi, en, ru }
 
 export function getDictionary(locale: Locale): Dictionary {
   return DICTIONARIES[locale] ?? vi

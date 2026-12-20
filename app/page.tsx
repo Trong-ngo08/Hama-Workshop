@@ -26,6 +26,7 @@ export const metadata: Metadata = {
     canonical: '/',
     languages: {
       vi: '/',
+      en: '/en',
       ru: '/ru',
       'x-default': '/'
     }
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'vi_VN',
-    alternateLocale: ['ru_RU'],
+    alternateLocale: ['en_US', 'ru_RU'],
     url: '/',
     siteName: 'HMWorkshop',
     title: 'In 3D Nha Trang, Khánh Hòa theo yêu cầu | HMWorkshop',
@@ -75,10 +76,10 @@ export default async function HomePage() {
     coverPositions
   )
   const videoId = tiktokVideoId(hero.videoUrl)
-  const heroTitleLine1 = locale === 'ru' ? t.home.heroTitleLine1 : hero.titleLine1
-  const heroTitleLine2 = locale === 'ru' ? t.home.heroTitleLine2 : hero.titleLine2
-  const heroDescription = locale === 'ru' ? t.home.heroDescription : hero.description
-  const heroPrimaryCta = locale === 'ru' ? t.home.heroPrimaryCta : hero.primaryCta
+  const heroTitleLine1 = locale !== 'vi' ? t.home.heroTitleLine1 : hero.titleLine1
+  const heroTitleLine2 = locale !== 'vi' ? t.home.heroTitleLine2 : hero.titleLine2
+  const heroDescription = locale !== 'vi' ? t.home.heroDescription : hero.description
+  const heroPrimaryCta = locale !== 'vi' ? t.home.heroPrimaryCta : hero.primaryCta
 
   return (
     <div className='min-h-screen'>

@@ -47,6 +47,7 @@ export const metadata: Metadata = {
     canonical: '/ru',
     languages: {
       vi: '/',
+      en: '/en',
       ru: '/ru',
       'x-default': '/'
     }
@@ -54,7 +55,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'ru_RU',
-    alternateLocale: ['vi_VN'],
+    alternateLocale: ['vi_VN', 'en_US'],
     url: '/ru',
     siteName: 'HMWorkshop',
     title: '3D-печать на заказ в Нячанге, Вьетнам | HMWorkshop',

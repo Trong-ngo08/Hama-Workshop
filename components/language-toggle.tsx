@@ -4,12 +4,17 @@ import { useLocale } from '@/components/locale-provider'
 import { type Locale } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
-const OPTIONS: { code: Locale; short: string; labelKey: 'viLabel' | 'ruLabel' }[] = [
+const OPTIONS: {
+  code: Locale
+  short: string
+  labelKey: 'viLabel' | 'enLabel' | 'ruLabel'
+}[] = [
   { code: 'vi', short: 'VI', labelKey: 'viLabel' },
+  { code: 'en', short: 'EN', labelKey: 'enLabel' },
   { code: 'ru', short: 'RU', labelKey: 'ruLabel' }
 ]
 
-/** Compact VI / RU language toggle matching ThemeToggle's pill aesthetic. */
+/** Compact VI / EN / RU language toggle matching ThemeToggle's pill aesthetic. */
 export function LanguageToggle({ className }: { className?: string }) {
   const { locale, setLocale, t } = useLocale()
 
@@ -32,7 +37,7 @@ export function LanguageToggle({ className }: { className?: string }) {
             title={t.langSwitcher[opt.labelKey]}
             onClick={() => setLocale(opt.code)}
             className={cn(
-              'h-6.5 px-2.5 rounded-full text-[11px] font-bold tracking-wider transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'h-6.5 px-2 rounded-full text-[11px] font-bold tracking-wider transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               active
                 ? 'bg-card text-primary shadow-sm'
                 : 'text-muted-foreground hover:text-foreground'

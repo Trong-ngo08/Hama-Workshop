@@ -31,6 +31,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       alternates: {
         languages: {
           vi: BASE_URL,
+          en: `${BASE_URL}/en`,
+          ru: `${BASE_URL}/ru`
+        }
+      }
+    },
+    {
+      url: `${BASE_URL}/en`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.95,
+      alternates: {
+        languages: {
+          vi: BASE_URL,
+          en: `${BASE_URL}/en`,
           ru: `${BASE_URL}/ru`
         }
       }
@@ -43,6 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       alternates: {
         languages: {
           vi: BASE_URL,
+          en: `${BASE_URL}/en`,
           ru: `${BASE_URL}/ru`
         }
       }

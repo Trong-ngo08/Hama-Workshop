@@ -34,6 +34,7 @@ export const metadata: Metadata = {
     canonical: '/in-theo-yeu-cau',
     languages: {
       vi: '/in-theo-yeu-cau',
+      en: '/en',
       ru: '/ru',
       'x-default': '/in-theo-yeu-cau'
     }
@@ -41,7 +42,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'vi_VN',
-    alternateLocale: ['ru_RU'],
+    alternateLocale: ['en_US', 'ru_RU'],
     url: '/in-theo-yeu-cau',
     siteName: 'HMWorkshop',
     title: 'In 3D Nha Trang, Khánh Hòa theo yêu cầu – Bảng giá | HMWorkshop',
@@ -121,6 +122,41 @@ const RU_FAQS = [
   }
 ]
 
+const EN_FAQS = [
+  {
+    q: 'Where is the HMWorkshop 3D printing studio in Nha Trang?',
+    a: `Our workshop is in Phuoc Dong, South Nha Trang, Khanh Hoa (${BUSINESS.addressText}). Message or call ${BUSINESS.phone} (Zalo available) before visiting, or order online for delivery.`
+  },
+  {
+    q: 'How is custom 3D printing priced?',
+    a: `Price = PETG grams × tier rate + print hours × ${formatVnd(PRICE_PER_HOUR)} + accessories (if any), rounded to 1,000đ. Paste a MakerWorld link into the calculator above for an instant quote. No minimum order value. Orders from ${formatKgLocale(DEPOSIT.fromGrams, 'en')} only require a ${DEPOSIT.percent}% deposit. Shipping is separate.`
+  },
+  {
+    q: 'Do you deliver outside Nha Trang (Cam Ranh, Ninh Hoa, nationwide)?',
+    a: `Yes! We serve all of Khanh Hoa (${KHANH_HOA_AREAS.join(', ')}…) and ship nationwide across Vietnam.`
+  },
+  {
+    q: 'What filament do you print with?',
+    a: 'We print with PETG filament: stronger, more flexible, and more heat-resistant than PLA — great for Nha Trang heat, decor, and everyday parts. Multiple colors available.'
+  },
+  {
+    q: 'Can I order a print if I do not have a 3D file?',
+    a: 'Yes! Browse free models on MakerWorld and send us the link, or message us with your idea/reference photo for advice.'
+  },
+  {
+    q: 'A model has multiple print profiles — which one should I choose?',
+    a: 'Pick 1 profile you want printed — pricing is for that profile only, not all combined. If unsure, choose the "Recommended" profile (most printed and highest rated).'
+  },
+  {
+    q: 'How long does printing and delivery take?',
+    a: 'Each model’s print time appears in the calculator. Once confirmed, we will give you the exact completion date. Local pickup in Nha Trang or courier delivery nationwide.'
+  },
+  {
+    q: 'How does payment work?',
+    a: `Custom orders require full upfront payment before printing begins. Orders from ${formatKgLocale(DEPOSIT.fromGrams, 'en')} filament only require a ${DEPOSIT.percent}% deposit.`
+  }
+]
+
 const faqJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -185,9 +221,9 @@ export default async function CustomPrintGuidePage() {
   const t = getDictionary(locale)
   const cp = t.customPrint
   const calc = t.calculator
-  const faqs = locale === 'ru' ? RU_FAQS : FAQS
+  const faqs = locale === 'ru' ? RU_FAQS : locale === 'en' ? EN_FAQS : FAQS
   const makerWorldUrl =
-    locale === 'ru' ? 'https://makerworld.com/en' : MAKERWORLD_URL
+    locale === 'vi' ? MAKERWORLD_URL : 'https://makerworld.com/en'
 
   return (
     <div className='min-h-screen relative overflow-hidden bg-background'>
@@ -325,7 +361,7 @@ export default async function CustomPrintGuidePage() {
             <h2 className='text-2xl font-bold'>{cp.workshopTitle}</h2>
             <p className='text-muted-foreground'>
               {cp.workshopP1Before}{' '}
-              {locale === 'ru' ? t.footer.address : BUSINESS.addressText}{' '}
+              {locale !== 'vi' ? t.footer.address : BUSINESS.addressText}{' '}
               {cp.workshopP1After}
             </p>
             <p className='text-muted-foreground'>
@@ -377,7 +413,7 @@ export default async function CustomPrintGuidePage() {
             <h2 className='text-2xl font-bold'>{cp.addressTitle}</h2>
             <p className='text-muted-foreground'>
               {BUSINESS.name} –{' '}
-              {locale === 'ru' ? t.footer.address : BUSINESS.addressText}.{' '}
+              {locale !== 'vi' ? t.footer.address : BUSINESS.addressText}.{' '}
               {cp.phoneZaloLabel}{' '}
               <a
                 href={`tel:${BUSINESS.phone}`}
