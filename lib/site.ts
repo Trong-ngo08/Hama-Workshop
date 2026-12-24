@@ -69,7 +69,7 @@ export const localBusinessJsonLd = {
     itemOffered: { '@id': `${SITE_URL}/in-theo-yeu-cau#service` }
   },
   logo: `${SITE_URL}/logo.png`,
-  image: `${SITE_URL}/hero-image.jpg`,
+  image: `${SITE_URL}/og-3d-print.jpg`,
   telephone: BUSINESS.phoneIntl,
   email: BUSINESS.email,
   priceRange: '100.000đ+',

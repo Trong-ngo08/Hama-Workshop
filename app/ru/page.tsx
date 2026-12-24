@@ -63,9 +63,9 @@ export const metadata: Metadata = {
       'Мастерская 3D-печати в Нячанге: прочный пластик PETG, принтеры Bambu Lab, онлайн-калькулятор по ссылке MakerWorld. Самовывоз в Нячанге и доставка по Вьетнаму.',
     images: [
       {
-        url: '/hero-image.jpg',
-        width: 2048,
-        height: 1153,
+        url: '/og-3d-print.jpg',
+        width: 1200,
+        height: 630,
         alt: '3D-печать на заказ в Нячанге – HMWorkshop'
       }
     ]
@@ -75,7 +75,7 @@ export const metadata: Metadata = {
     title: '3D-печать на заказ в Нячанге, Вьетнам | HMWorkshop',
     description:
       'Онлайн-калькулятор 3D-печати по ссылке MakerWorld. Пластик PETG, мастерская в Нячанге.',
-    images: ['/hero-image.jpg']
+    images: ['/og-3d-print.jpg']
   }
 }
 

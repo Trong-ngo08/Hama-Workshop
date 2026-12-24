@@ -63,9 +63,9 @@ export const metadata: Metadata = {
       '3D printing studio in Nha Trang: durable PETG filament, Bambu Lab printers, instant MakerWorld price calculator. Local pickup in Nha Trang or nationwide Vietnam delivery.',
     images: [
       {
-        url: '/hero-image.jpg',
-        width: 2048,
-        height: 1153,
+        url: '/og-3d-print.jpg',
+        width: 1200,
+        height: 630,
         alt: 'Custom 3D Printing in Nha Trang – HMWorkshop'
       }
     ]
@@ -75,7 +75,7 @@ export const metadata: Metadata = {
     title: 'Custom 3D Printing in Nha Trang, Vietnam | HMWorkshop',
     description:
       'Instant 3D print quote from MakerWorld links. Durable PETG filament, workshop in Nha Trang.',
-    images: ['/hero-image.jpg']
+    images: ['/og-3d-print.jpg']
   }
 }
 

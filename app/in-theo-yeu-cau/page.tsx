@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     title: 'In 3D Nha Trang, Khánh Hòa theo yêu cầu – Bảng giá | HMWorkshop',
     description:
       'Dán link mẫu MakerWorld để xem giá in 3D ngay. Nhựa PETG, xưởng tại Nha Trang, Khánh Hòa, giao toàn quốc.',
-    images: [{ url: '/hero-image.jpg', width: 2048, height: 1153 }]
+    images: [{ url: '/og-3d-print.jpg', width: 1200, height: 630 }]
   }
 }
 

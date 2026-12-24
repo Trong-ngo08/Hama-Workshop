@@ -75,10 +75,10 @@ export const metadata: Metadata = {
       'Xưởng in 3D theo yêu cầu tại Nha Trang, Khánh Hòa – mô hình, quà tặng, decor in nhựa PETG.',
     images: [
       {
-        url: '/hero-image.jpg',
-        width: 2048,
-        height: 1153,
-        alt: 'Sản phẩm in 3D cá nhân hóa – HMWorkshop'
+        url: '/og-3d-print.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Xưởng in 3D theo yêu cầu tại Nha Trang – HMWorkshop'
       }
     ]
   },
@@ -88,7 +88,7 @@ export const metadata: Metadata = {
     title: 'In 3D Nha Trang, Khánh Hòa theo yêu cầu | HMWorkshop',
     description:
       'Xưởng in 3D theo yêu cầu tại Nha Trang, Khánh Hòa. Không rập khuôn, không đại trà.',
-    images: ['/hero-image.jpg']
+    images: ['/og-3d-print.jpg']
   },
 
   icons: {

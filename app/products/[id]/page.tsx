@@ -62,7 +62,7 @@ export async function generateMetadata({
   const keywords =
     product.seo_keywords ||
     `in 3d, quà tặng cá nhân hóa, ${product.name}, ${product.category}, nhựa petg, hmworkshop`
-  const image = product.images?.[0] || '/hero-image.jpg'
+  const image = product.images?.[0] || '/og-3d-print.jpg'
   const url = `${SITE_URL}${productPath(product)}`
 
   return {
