@@ -193,6 +193,9 @@ export default async function ProductsPage({
             <p className='text-sm lg:text-base text-muted-foreground leading-relaxed max-w-xl mx-auto lg:mx-0 font-medium uppercase tracking-widest'>
               {t.products.subtitle}
             </p>
+            <Button asChild className='rounded-full px-6'>
+              <a href='/moc-khoa'>Tự thiết kế móc khoá tên</a>
+            </Button>
           </div>
 
           <div className='flex flex-col lg:flex-row gap-12 lg:gap-16'>

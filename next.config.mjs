@@ -15,6 +15,9 @@ const nextConfig = {
       },
     ],
   },
+  async rewrites() {
+    return [{ source: "/moc-khoa", destination: "/moc-khoa/index.html" }]
+  },
 }
 
 export default nextConfig

@@ -75,6 +75,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9
     },
     {
+      url: `${BASE_URL}/moc-khoa`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.9
+    },
+    {
       url: `${BASE_URL}/feedbacks`,
       lastModified: new Date(),
       changeFrequency: 'weekly',
