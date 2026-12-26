@@ -12,6 +12,7 @@ import {
   ArrowLeft,
   Box,
   Check,
+  ExternalLink,
   MessageCircle,
   Palette,
   Printer,
@@ -25,6 +26,8 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 
 const BASE_URL = 'https://www.hmworkshop.vn'
+const CHARM_CHU_PRODUCT_SLUG = 'charm-chu-in-3d-theo-yeu-cau'
+const CHARM_CHU_PRODUCT_ID = 'b5f7b0a8-6c12-4a93-8d60-a364d65be290'
 
 interface Product {
   id: string
@@ -135,6 +138,10 @@ export default function ProductPageClient({
       }
     ]
   }
+
+  const showKeychainDesigner =
+    product.slug === CHARM_CHU_PRODUCT_SLUG ||
+    product.id === CHARM_CHU_PRODUCT_ID
 
   return (
     <div className='min-h-screen'>
@@ -309,6 +316,49 @@ export default function ProductPageClient({
               </div>
             </div>
           </div>
+
+          {/* Embedded 3D Keychain Customizer for Charm chữ product */}
+          {showKeychainDesigner && (
+            <section
+              id='thiet-ke-moc-khoa'
+              className='py-10 mb-8 scroll-mt-24'
+              aria-label='Tự thiết kế móc khoá tên 3D'
+            >
+              <div className='space-y-4'>
+                <div className='flex flex-col sm:flex-row sm:items-end justify-between gap-3'>
+                  <div className='space-y-1'>
+                    <h2 className='text-2xl lg:text-3xl font-bold text-foreground'>
+                      Tự thiết kế móc khoá tên 3D
+                    </h2>
+                    <p className='text-sm text-muted-foreground'>
+                      Gõ tên có dấu, chọn màu từng chữ, màu dây, thêm charm và xem
+                      giá ngay tại đây.
+                    </p>
+                  </div>
+                  <Button
+                    asChild
+                    variant='outline'
+                    size='sm'
+                    className='rounded-full shrink-0 w-fit'
+                  >
+                    <a href='/moc-khoa'>
+                      Mở toàn màn hình
+                      <ExternalLink className='w-3.5 h-3.5 ml-1.5' />
+                    </a>
+                  </Button>
+                </div>
+
+                <div className='rounded-2xl border border-border overflow-hidden bg-card tech-shadow'>
+                  <iframe
+                    src='/moc-khoa'
+                    title='Tự thiết kế móc khoá tên in 3D'
+                    className='w-full h-[85vh] min-h-[760px] max-h-[1200px] border-0 block'
+                    loading='lazy'
+                  />
+                </div>
+              </div>
+            </section>
+          )}
 
           {/* Related Products */}
           {relatedProducts.length > 0 && (
