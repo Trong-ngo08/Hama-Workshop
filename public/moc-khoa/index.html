@@ -46,10 +46,10 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:10px;font-si
 .sw label{position:relative;display:grid;justify-items:center;align-content:start;gap:2px;padding:8px 2px 5px;border:2px solid transparent;border-radius:14px;cursor:pointer;font-size:14px;line-height:1.2;text-align:center}
 .sw svg{width:46px;height:46px}
 .sw label:hover{border-color:var(--line)}.sw label:has(:checked){border-color:var(--act);font-weight:800}.sw label:has(:focus-visible){outline:3px solid var(--act);outline-offset:2px}
-#ch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}#ch button{min-width:44px;height:50px;padding:2px 6px;border:2px solid var(--line);border-radius:12px;background:transparent;cursor:pointer;font-weight:600}
-#ch button[aria-pressed=true]{border-color:var(--act);box-shadow:0 0 0 1px var(--act)}#ch svg{width:32px;height:38px;display:block}#ch button:first-child{padding-inline:14px}
+#ch{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#ch button{min-width:44px;height:50px;padding:2px 6px;border:2px solid var(--line);border-radius:12px;background:transparent;cursor:pointer;font-weight:600}
+#ch button[aria-pressed=true]{border-color:var(--act);box-shadow:0 0 0 1px var(--act)}#ch svg{width:32px;height:38px;display:block}#ch>button:first-child{padding-inline:14px}
+#ch .cw{position:relative;display:inline-flex}#ch .cw .cx{position:absolute;top:-7px;right:-7px;min-width:0;width:22px;height:22px;padding:0;border:2px solid var(--bg);border-radius:99px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;z-index:1}#ch .cw .cx:hover{background:#cc1a22;color:#fff}
 #who{color:var(--soft);font-size:15px;margin-bottom:6px}
-#ctl{margin-bottom:12px}#ctl[hidden]{display:none}#ctl .b{flex:1 1 90px;padding-inline:8px}
 #cn{color:var(--soft);font-size:15px;margin-bottom:10px}#cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
 #cg button{display:grid;justify-items:center;align-content:start;gap:3px;padding:8px 2px 6px;border:2px solid var(--line);border-radius:14px;background:transparent;font-size:14px;line-height:1.2;cursor:pointer}#cg button:hover{border-color:var(--act)}#cg button:disabled{opacity:.4;cursor:default}#cg svg{width:46px;height:46px}
 .sw.off{opacity:.35}
@@ -60,7 +60,7 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:10px;font-si
 </style>
 <main class="w">
 <div class="f"><label class="n" for="ten">Tên trên móc</label><input id="ten" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done"><p id="note" aria-live="polite"></p></div>
-<fieldset><legend id="lg">Màu chữ (mặt chữ trắng)</legend><div id="ch"></div><p id="who" aria-live="polite"></p><div class="r" id="ctl" hidden><button class="b" id="mL" type="button">Dời trái</button><button class="b" id="mR" type="button">Dời phải</button><button class="b" id="mX" type="button">Bỏ charm</button></div><div class="sw" id="cs"></div></fieldset>
+<fieldset><legend id="lg">Màu chữ (mặt chữ trắng)</legend><div id="ch"></div><p id="who" aria-live="polite"></p><div class="sw" id="cs"></div></fieldset>
 <fieldset><legend>Màu dây</legend><div class="sw" id="ds"></div></fieldset>
 <fieldset class="f"><legend>Thêm charm</legend><p id="cn"></p><div id="cg"></div></fieldset>
 <div class="f r"><button class="b" id="mix" type="button">Phối màu ngẫu nhiên</button><button class="b" id="rain" type="button">Mỗi chữ một màu</button><button class="b" id="add" type="button">Thêm móc này, chọn móc khác</button></div>
@@ -185,17 +185,16 @@ function sync(){
  $('g2').textContent=any?[l.length?l.length+' chữ':'',S.ch.length?S.ch.length+' charm':'','dây móc'].filter(Boolean).join(' + ')+', chưa gồm ship':'Gõ tên để xem giá';
  $('note').textContent=k.over?`Một dây gắn tối đa ${MAX} chữ và charm. Cần dài hơn thì nhắn shop nha.`:k.bad?'Ở đây chỉ có chữ cái. Cần số hoặc ký hiệu thì nhắn shop nha.':any?`${l.length+S.ch.length}/${MAX} chữ và charm`:'Gõ tên, có dấu cũng được.';
  const had=document.activeElement?.dataset?.s;
- $('ch').innerHTML=sq.some(q=>q.y)?(l.length?`<button type="button" data-s="" aria-pressed="${!sel}">Cả tên</button>`:'')+sq.filter(q=>q.y).map(q=>`<button type="button" data-s="${q.y}" aria-pressed="${sel===q.y}" aria-label="${q.c?'Charm '+cname(q.c):`Chữ ${q.h}, màu ${low(S.cs[+q.y.slice(1)])}`}"><svg viewBox="-12 -17 24 30" aria-hidden="true">${q.c?cglyph(q.c.k,q.c.c):glyph(q.h,P[S.cs[+q.y.slice(1)]])}</svg></button>`).join(''):'';
+ $('ch').innerHTML=sq.some(q=>q.y)?(l.length?`<button type="button" data-s="" aria-pressed="${!sel}">Cả tên</button>`:'')+sq.filter(q=>q.y).map(q=>{const btn=`<button type="button" data-s="${q.y}" aria-pressed="${sel===q.y}" aria-label="${q.c?'Charm '+cname(q.c):`Chữ ${q.h}, màu ${low(S.cs[+q.y.slice(1)])}`}"><svg viewBox="-12 -17 24 30" aria-hidden="true">${q.c?cglyph(q.c.k,q.c.c):glyph(q.h,P[S.cs[+q.y.slice(1)]])}</svg></button>`;return q.c?`<span class="cw">${btn}<button type="button" class="cx" data-x="${q.y.slice(1)}" aria-label="Bỏ charm ${cname(q.c)}" title="Bỏ charm">×</button></span>`:btn}).join(''):'';
  if(had!=null)$('ch').querySelector(`[data-s="${had}"]`)?.focus({preventScroll:true});
- $('lg').textContent=p?.c?'Màu charm':'Màu chữ (mặt chữ trắng)';$('ctl').hidden=!p?.c;
+ $('lg').textContent=p?.c?'Màu charm':'Màu chữ (mặt chữ trắng)';
  $('who').textContent=fixed?`Charm ${CH[p.c.k][0]} chỉ có màu như hình.`:p?.c?`Đang đổi màu charm ${CH[p.c.k][0]}.`:p?`Đang đổi màu riêng chữ ${p.h}.`:l.length?'Đang đổi màu cả tên. Bấm vào một chữ hoặc charm để đổi riêng.':'';
- if(p?.c){const i=sq.indexOf(p);$('mL').disabled=!i;$('mR').disabled=i===sq.length-1}
  const f=(p?.h||l[0]||'A').normalize('NFD')[0];
  $('cs').classList.toggle('off',!!fixed);
  $('cs').querySelectorAll('svg').forEach((s,i)=>s.innerHTML=p?.c?cglyph(p.c.k,i):glyph(f,P[i]));
  const cur=p?.c?p.c.c:p?S.cs[+sel.slice(1)]:S.cs.every(c=>c===S.cs[0])?S.cs[0]??S.c:-1;
  $('cs').querySelectorAll('input').forEach((e,i)=>{e.checked=i===cur;e.disabled=!!fixed});$('ds').querySelectorAll('input')[S.d].checked=true;
- $('cn').textContent=full?`Dây đã đủ ${MAX} chữ và charm. Bỏ bớt để thêm cái khác.`:`${vnd(GIA.charm)} mỗi charm. ${p?'Charm mới nằm ngay sau chữ hoặc charm đang chọn.':'Charm mới nằm cuối dây, bấm vào nó để dời chỗ.'}`;
+ $('cn').textContent=full?`Dây đã đủ ${MAX} chữ và charm. Bỏ bớt để thêm cái khác.`:`${vnd(GIA.charm)} mỗi charm. ${p?'Charm mới nằm ngay sau chữ hoặc charm đang chọn.':'Charm mới nằm cuối dây, bấm × trên góc charm để bỏ nhanh.'}`;
  $('cg').querySelectorAll('button').forEach(b=>b.disabled=full);
  const s=sum(),a=s.a;$('ls').innerHTML=a.length?a.map((o,i)=>`<li><div><b>${esc(o.t||'Chỉ có charm')}</b><span>${line(o)}${o.now?' (đang chọn)':''}</span></div>${s.si?'':`<em>${vnd(price(o))}</em>`}${o.now?'':`<button type="button" data-i="${i}" aria-label="Xoá ${esc(o.t||'móc charm')}">Xoá</button>`}</li>`).join(''):'<li><span>Chưa có móc nào. Gõ tên ở trên để bắt đầu.</span></li>';
  $('qua').hidden=!s.q||s.si;$('g0').checked=!S.g;$('gg1').checked=!!S.g;
@@ -214,12 +213,10 @@ $('ten').oninput=e=>{ // giữ màu của những chữ không đổi khi sửa 
  while(p<a.length&&p<b.length&&a[p].normalize('NFD')[0]===b[p].normalize('NFD')[0])p++;
  while(q<a.length-p&&q<b.length-p&&a[a.length-1-q]===b[b.length-1-q])q++;
  S.cs=[...S.cs.slice(0,p),...Array(b.length-p-q).fill(S.c),...S.cs.slice(a.length-q)];S.ten=e.target.value;sel='';change()};
-$('ch').onclick=e=>{const b=e.target.closest('[data-s]');if(b){sel=b.dataset.s;sync()}};
+$('ch').onclick=e=>{const x=e.target.closest('[data-x]');if(x){const i=+x.dataset.x;S.ch.splice(i,1);if(sel==='c'+i)sel='';else if(sel.startsWith('c')&&+sel.slice(1)>i)sel='c'+(+sel.slice(1)-1);change();return}const b=e.target.closest('[data-s]');if(b){sel=b.dataset.s;sync()}};
 $('cs').onchange=e=>{const c=+e.target.value;const p=pick();if(p?.c)p.c.c=c;else if(p)S.cs[+sel.slice(1)]=c;else{S.c=c;S.cs.fill(c)}change()};
 $('cg').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;const n={k:b.dataset.k,c:-1,at:[...now().t].length},p=pick();let i=S.ch.length;
  if(p?.c){n.at=p.c.at;i=S.ch.indexOf(p.c)+1}else if(p){n.at=p.p+1;i=0}S.ch.splice(i,0,n);sel='c'+i;change()};
-const shift=v=>{const p=pick();if(!p?.c)return;const q=seq(now().t,S.ch),i=q.findIndex(x=>x.c===p.c),j=i+v;if(j<0||j>=q.length)return;[q[i],q[j]]=[q[j],q[i]];let n=0;const o=[];for(const x of q)if(x.c){x.c.at=n;o.push(x.c)}else n++;S.ch=o;sel='c'+o.indexOf(p.c);change()};
-$('mL').onclick=()=>shift(-1);$('mR').onclick=()=>shift(1);$('mX').onclick=()=>{const p=pick();if(p?.c){S.ch.splice(S.ch.indexOf(p.c),1);sel='';change()}};
 $('qua').onchange=e=>{S.g=+e.target.value;change()};
 $('ds').onchange=e=>{S.d=+e.target.value;change()};
 $('mix').onclick=()=>{let c,d;do{c=rnd(10);d=rnd(10)}while(c===S.c&&d===S.d);S.c=c;S.cs.fill(c);S.d=d;sel='';change()};
